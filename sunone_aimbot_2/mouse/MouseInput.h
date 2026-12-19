@@ -17,16 +17,12 @@ class Teensy41RawHid;
 
 enum class MouseInputMethod
 {
-    Win32,
-    GHub,
-    Razer,
-    Arduino,
-    RP2350,
-    Teensy41,
-    Teensy41Hid,
+    Disabled,
     KmboxNet,
-    KmboxA,
-    Makcu
+    Ferrum,
+    FerrumSerial,
+    FerrumLegacy,
+    CatBoxKmNet
 };
 
 std::optional<MouseInputMethod> ParseMouseInputMethod(const std::string& method);

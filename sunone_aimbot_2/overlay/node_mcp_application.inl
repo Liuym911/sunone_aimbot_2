@@ -63,14 +63,11 @@ const std::vector<ApplicationField>& applicationFields()
     static const auto fields=[] {
         std::vector<ApplicationField> result;
 #define FIELD(name,group,...) result.push_back(applicationField(#name,group,&Config::name,__VA_ARGS__))
-        FIELD(input_method,"input",0,0,false,(std::vector<std::string>{"WIN32","GHUB","RAZER","ARDUINO","RP2350","TEENSY41","TEENSY41_HID","KMBOX_NET","KMBOX_A","MAKCU"}));
-        FIELD(arduino_baudrate,"input",9600,921600);FIELD(arduino_port,"input",0,0);FIELD(arduino_16_bit_mouse,"input",0,0);FIELD(arduino_enable_keys,"input",0,0);
-        FIELD(rp2350_baudrate,"input",9600,921600);FIELD(rp2350_port,"input",0,0);FIELD(rp2350_16_bit_mouse,"input",0,0);FIELD(rp2350_enable_keys,"input",0,0);
-        FIELD(teensy_hid_serial,"input",0,0);FIELD(teensy_hid_vid_filter,"input",0,0);FIELD(teensy_hid_pid_filter,"input",0,0);
-        FIELD(teensy_hid_usage_page,"input",0,65535);FIELD(teensy_hid_usage_id,"input",0,65535);FIELD(teensy_hid_open_index,"input",0,255);
-        FIELD(teensy_hid_packet_timeout_ms,"input",0,60000);FIELD(teensy_hid_reconnect_interval_ms,"input",0,60000);
-        FIELD(kmbox_net_ip,"input",0,0);FIELD(kmbox_net_port,"input",0,0);FIELD(kmbox_net_uuid,"input",0,0);FIELD(kmbox_a_pidvid,"input",0,0);
-        FIELD(makcu_baudrate,"input",9600,921600);FIELD(makcu_port,"input",0,0);FIELD(makcu_enable_keys,"input",0,0);
+        FIELD(input_method,"input",0,0,false,Config::inputMethods());
+        FIELD(ferrum_serial_port,"input",0,0);FIELD(ferrum_legacy_port,"input",0,0);FIELD(ferrum_legacy_baud,"input",9600,3000000);
+        FIELD(ferrum_ip,"input",0,0);FIELD(ferrum_port,"input",0,0);FIELD(ferrum_uuid,"input",0,0);
+        FIELD(catbox_ip,"input",0,0);FIELD(catbox_port,"input",0,0);FIELD(catbox_uuid,"input",0,0);
+        FIELD(kmbox_net_ip,"input",0,0);FIELD(kmbox_net_port,"input",0,0);FIELD(kmbox_net_uuid,"input",0,0);
         FIELD(button_targeting,"hotkeys",0,0);FIELD(button_shoot,"hotkeys",0,0);FIELD(button_zoom,"hotkeys",0,0);FIELD(button_exit,"hotkeys",0,0);
         FIELD(button_pause,"hotkeys",0,0);FIELD(button_reload_config,"hotkeys",0,0);FIELD(button_open_overlay,"hotkeys",0,0);FIELD(enable_arrows_settings,"hotkeys",0,0);
         FIELD(overlay_opacity,"overlay",252,255);FIELD(overlay_ui_scale,"overlay",0.85,1.35);FIELD(overlay_sidebar_collapsed,"overlay",0,0);FIELD(overlay_exclude_from_capture,"overlay",0,0);

@@ -262,6 +262,8 @@ static void applyStarterLayout(Graph& graph)
         place(25,K::RerouteDepth,4448,-336);
         place(26,K::RerouteDetections,2240,-304);
         place(27,K::RerouteDetections,4416,-304);
+        place(29,K::ImagePreview,2432,-992);
+        graph.nodes.back().parameters["enabled"]=0;
         graph.links={
             {3,0,4,0,{},{0.57999998331069946f,0}},
             {4,0,5,1,{},{0.57999998331069946f,0}},
@@ -295,11 +297,15 @@ static void applyStarterLayout(Graph& graph)
             {10,0,26,0,{},{0.57999998331069946f,0}},
             {27,0,13,2,{},{0.57999998331069946f,0}},
             {26,0,27,0,{},{0.57999998331069946f,0}},
+            // Branch off the original capture and the final filtered detections.
+            {24,0,29,1},
+            {26,0,29,4},
         };
         graph.groups={
             {1,"01 Capture and depth",-1152,-256,1024,512,0x40ffcd60u,{1,3,4}},
             {2,"02 Model inference",0,-256,640,512,0x40ff93adu,{2,5}},
             {3,"03 Filtered detections",768,-256,1792,512,0x40adde66u,{6,7,8,9,10,11}},
+            {4,"04 采集与检测预览",2400,-1056,416,576,0x40ff93adu,{29}},
             {5,"05 Overlay layers",2688,-256,2304,512,0x40ffcd60u,{13,16,17,18,19,20,21}},
         };
         graph.ties={

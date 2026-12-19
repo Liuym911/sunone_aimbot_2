@@ -1,19 +1,5 @@
-# Build Workflow for Everyday Changes
+# Windows 编译
 
-Set up a backend or update dependencies:
+在项目根目录双击 `build_cuda.bat` 或 `build_dml.bat`。只检查本地依赖时在命令行追加 `-CheckOnly`。再次编译可直接运行同一入口。
 
-```powershell
-.\BUILDER.bat
-# Or choose the backend directly:
-.\build_dml.bat
-.\build_cuda.bat
-```
-
-Rebuild an already configured app target:
-
-```powershell
-.\build_no-options.bat -Backend DML
-.\build_no-options.bat -Backend CUDA
-```
-
-The no-options wrapper reuses the build tree without dependency setup or reconfiguration. Use a full wrapper after dependency or build-system changes. See [build requirements and validation](../build.md).
+详见[新电脑测试说明](../../新电脑测试说明.txt)。

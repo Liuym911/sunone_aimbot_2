@@ -1,4 +1,4 @@
-[CmdletBinding(PositionalBinding = $false)]
+﻿[CmdletBinding(PositionalBinding = $false)]
 param(
     [string]$RepoRoot = "",
     [string]$OpenCvVersion = "4.13.0",
@@ -27,6 +27,19 @@ param(
     [switch]$CleanBuild,
     [switch]$DryRun
 )
+
+
+function Confirm-CompilerCache([string]$dir) {
+    $lines = Get-Content -LiteralPath (Join-Path $dir 'CMakeCache.txt')
+    foreach ($key in 'CMAKE_C_COMPILER','CMAKE_CXX_COMPILER','CUDA_HOST_COMPILER','CMAKE_CUDA_HOST_COMPILER') {
+        $line = $lines | Where-Object { $_.StartsWith($key + ':') } | Select-Object -First 1
+        Write-Host "[CHECK] $line"
+        if (!$line -or (($line -split '=',2)[1].Replace('\','/') -ne $env:PINNED_CL)) {
+            throw "Compiler mismatch: $key. Expected $env:PINNED_CL"
+        }
+    }
+    Write-Host '[OK] MSVC 14.44'
+}
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -243,10 +256,17 @@ function Initialize-OpenCvRepo {
         throw "Directory not found and -SkipDownload is set: $TargetDir"
     }
 
-    Test-Tool "git"
+    # MinGit is portable. Use it only for these clones, without changing PATH.
+    $gitExe = Join-Path $PSScriptRoot '.bin\MinGit\cmd\git.exe'
+    if (Test-Path -LiteralPath $gitExe -PathType Leaf) {
+        Write-Step "Using bundled MinGit: $gitExe"
+    } else {
+        Test-Tool "git"
+        $gitExe = "git"
+    }
     New-DirectoryIfMissing ([System.IO.Path]::GetDirectoryName($TargetDir))
     Write-Step "Cloning $RemoteUrl ($Branch) -> $TargetDir"
-    Invoke-External "git" @(
+    Invoke-External $gitExe @(
         "-c", "advice.detachedHead=false",
         "clone",
         "--depth", "1",
@@ -295,7 +315,7 @@ try {
     $OpenCvContribDir = Resolve-NormalizedPath $OpenCvContribDir
 
     if ([string]::IsNullOrWhiteSpace($OpenCvBuildDir)) {
-        $OpenCvBuildDir = Join-Path $RepoRoot "build\ocv-cuda"
+        $OpenCvBuildDir = Join-Path $RepoRoot "build\ocv44"
     }
     $OpenCvBuildDir = Resolve-NormalizedPath $OpenCvBuildDir
 
@@ -423,11 +443,16 @@ try {
         "-S", (ConvertTo-CMakePath $OpenCvSourceDir),
         "-B", (ConvertTo-CMakePath $OpenCvBuildDir),
         "-G", $Generator,
+        "-DCMAKE_C_COMPILER:FILEPATH=$env:PINNED_CL",
+        "-DCMAKE_CXX_COMPILER:FILEPATH=$env:PINNED_CL",
+        "-DCUDA_HOST_COMPILER:FILEPATH=$env:PINNED_CL",
+        "-DCMAKE_CUDA_HOST_COMPILER:FILEPATH=$env:PINNED_CL",
         "-DCMAKE_INSTALL_PREFIX=$(ConvertTo-CMakePath $InstallPrefix)",
         "-DCMAKE_SUPPRESS_REGENERATION=ON",
         "-DCMAKE_CUDA_FLAGS=--allow-unsupported-compiler",
         "-DCUDA_NVCC_FLAGS=--allow-unsupported-compiler",
         "-DOPENCV_EXTRA_MODULES_PATH=$(ConvertTo-CMakePath (Join-Path $OpenCvContribDir 'modules'))",
+        "-DCUDA_TOOLKIT_ROOT_DIR=$(ConvertTo-CMakePath $CudaPath)",
         "-DWITH_CUDA=ON",
         "-DWITH_CUBLAS=ON",
         "-DENABLE_FAST_MATH=ON",
@@ -468,6 +493,7 @@ try {
     if ($runConfigure) {
         Write-Step "Configuring OpenCV..."
         Invoke-External "cmake" $cmakeConfigureArgs
+        if (-not $DryRun) { Confirm-CompilerCache $OpenCvBuildDir }
     }
 
     if ($runBuild -and -not $DryRun) {

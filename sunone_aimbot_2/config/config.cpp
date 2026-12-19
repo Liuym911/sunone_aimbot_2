@@ -103,7 +103,7 @@ bool Config::loadConfig(const std::string& filename)
 
         easynorecoil = false;
         easynorecoilstrength = 0.0f;
-        input_method = "WIN32";
+        input_method = "OFF";
 
         // Wind mouse
         wind_mouse_enabled = false;
@@ -134,6 +134,15 @@ bool Config::loadConfig(const std::string& filename)
         teensy_hid_packet_timeout_ms = 2;
         teensy_hid_reconnect_interval_ms = 500;
 
+        ferrum_serial_port.clear();
+        ferrum_legacy_port.clear();
+        ferrum_legacy_baud = 115200;
+        ferrum_ip.clear();
+        ferrum_port.clear();
+        ferrum_uuid.clear();
+        catbox_ip.clear();
+        catbox_port.clear();
+        catbox_uuid.clear();
         // kmbox_net
         kmbox_net_ip = "10.42.42.42";
         kmbox_net_port = "1984";
@@ -428,7 +437,13 @@ bool Config::loadConfig(const std::string& filename)
 
     easynorecoil = get_bool("easynorecoil", false);
     easynorecoilstrength = (float)get_double("easynorecoilstrength", 0.0);
-    input_method = get_string("input_method", "WIN32");
+    input_method = get_string("input_method", "OFF");
+    const auto& methods = inputMethods();
+    if (std::find(methods.begin(), methods.end(), input_method) == methods.end())
+    {
+        std::cerr << "[Mouse] Unsupported input method " << input_method << ", mouse output disabled.\n";
+        input_method = "OFF";
+    }
 
     // Wind mouse
     wind_mouse_enabled = get_bool("wind_mouse_enabled", false);
@@ -460,6 +475,16 @@ bool Config::loadConfig(const std::string& filename)
     teensy_hid_reconnect_interval_ms = get_long("teensy_hid_reconnect_interval_ms", 500);
 
     // kmbox_net
+    ferrum_serial_port = get_string("ferrum_serial_port", "");
+    ferrum_legacy_port = get_string("ferrum_legacy_port", "");
+    ferrum_legacy_baud = get_long("ferrum_legacy_baud", 115200);
+    if (ferrum_legacy_baud < 9600 || ferrum_legacy_baud > 3000000) ferrum_legacy_baud = 115200;
+    ferrum_ip = get_string("ferrum_ip", "");
+    ferrum_port = get_string("ferrum_port", "");
+    ferrum_uuid = get_string("ferrum_uuid", "");
+    catbox_ip = get_string("catbox_ip", "");
+    catbox_port = get_string("catbox_port", "");
+    catbox_uuid = get_string("catbox_uuid", "");
     kmbox_net_ip = get_string("kmbox_net_ip", "10.42.42.42");
     kmbox_net_port = get_string("kmbox_net_port", "1984");
     kmbox_net_uuid = get_string("kmbox_net_uuid", "DEADC0DE");
@@ -721,7 +746,7 @@ bool Config::saveConfig(const std::string& filename)
         << std::fixed << std::setprecision(1)
         << "easynorecoilstrength = " << easynorecoilstrength << "\n"
 
-        << "# WIN32, GHUB, RAZER, ARDUINO, RP2350, TEENSY41, TEENSY41_HID, KMBOX_NET, KMBOX_A, MAKCU\n"
+        << "# OFF, KMBOX_NET, FERRUM, FERRUM_SERIAL, FERRUM_LEGACY, CATBOX_KM_NET\n"
         << "input_method = " << input_method << "\n\n";
 
     // Wind mouse
@@ -757,6 +782,19 @@ bool Config::saveConfig(const std::string& filename)
         << "teensy_hid_reconnect_interval_ms = " << teensy_hid_reconnect_interval_ms << "\n\n";
 
     // kmbox_net
+    file << "# Ferrum serial\n"
+        << "ferrum_serial_port = " << ferrum_serial_port << "\n"
+        << "ferrum_legacy_port = " << ferrum_legacy_port << "\n"
+        << "ferrum_legacy_baud = " << ferrum_legacy_baud << "\n"
+        << "\n";
+    file << "# Ferrum and CAT BOX (KMBox Net compatibility only)\n"
+        << "ferrum_ip = " << ferrum_ip << "\n"
+        << "ferrum_port = " << ferrum_port << "\n"
+        << "ferrum_uuid = " << ferrum_uuid << "\n"
+        << "catbox_ip = " << catbox_ip << "\n"
+        << "catbox_port = " << catbox_port << "\n"
+        << "catbox_uuid = " << catbox_uuid << "\n"
+        << "\n";
     file << "# Kmbox_net\n"
         << "kmbox_net_ip = " << kmbox_net_ip << "\n"
         << "kmbox_net_port = " << kmbox_net_port << "\n"
@@ -936,6 +974,8 @@ bool Config::sameInputDeviceSettings(const Config& other) const
     SAME(rp2350_baudrate);SAME(rp2350_port);SAME(rp2350_16_bit_mouse);SAME(rp2350_enable_keys);
     SAME(teensy_hid_serial);SAME(teensy_hid_vid_filter);SAME(teensy_hid_pid_filter);SAME(teensy_hid_usage_page);SAME(teensy_hid_usage_id);
     SAME(teensy_hid_open_index);SAME(teensy_hid_packet_timeout_ms);SAME(teensy_hid_reconnect_interval_ms);
+    SAME(ferrum_serial_port);SAME(ferrum_legacy_port);SAME(ferrum_legacy_baud);
+    SAME(ferrum_ip);SAME(ferrum_port);SAME(ferrum_uuid);SAME(catbox_ip);SAME(catbox_port);SAME(catbox_uuid);
     SAME(kmbox_net_ip);SAME(kmbox_net_port);SAME(kmbox_net_uuid);SAME(kmbox_a_pidvid);
     SAME(makcu_baudrate);SAME(makcu_port);SAME(makcu_enable_keys);
     SAME(button_targeting);SAME(button_shoot);SAME(button_zoom);
@@ -951,6 +991,8 @@ bool Config::reloadApplicationSettings(const std::string& filename)
     COPY(rp2350_baudrate);COPY(rp2350_port);COPY(rp2350_16_bit_mouse);COPY(rp2350_enable_keys);
     COPY(teensy_hid_serial);COPY(teensy_hid_vid_filter);COPY(teensy_hid_pid_filter);COPY(teensy_hid_usage_page);COPY(teensy_hid_usage_id);
     COPY(teensy_hid_open_index);COPY(teensy_hid_packet_timeout_ms);COPY(teensy_hid_reconnect_interval_ms);
+    COPY(ferrum_serial_port);COPY(ferrum_legacy_port);COPY(ferrum_legacy_baud);
+    COPY(ferrum_ip);COPY(ferrum_port);COPY(ferrum_uuid);COPY(catbox_ip);COPY(catbox_port);COPY(catbox_uuid);
     COPY(kmbox_net_ip);COPY(kmbox_net_port);COPY(kmbox_net_uuid);COPY(kmbox_a_pidvid);
     COPY(makcu_baudrate);COPY(makcu_port);COPY(makcu_enable_keys);
     COPY(button_targeting);COPY(button_shoot);COPY(button_zoom);COPY(button_exit);COPY(button_pause);COPY(button_reload_config);COPY(button_open_overlay);COPY(enable_arrows_settings);

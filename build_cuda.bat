@@ -1,58 +1,25 @@
 @echo off
-setlocal EnableExtensions
-
-if /I "%~1"=="--help" goto usage
-if /I "%~1"=="/?" goto usage
-
+setlocal EnableExtensions DisableDelayedExpansion
+if /i "%~1"=="--help" goto help
+if /i "%~1"=="/?" goto help
 pushd "%~dp0" || exit /b 1
-
-where powershell >nul 2>nul
+chcp 65001 >nul
+where powershell.exe >nul 2>nul
 if errorlevel 1 (
-    echo [build-cuda] ERROR: powershell was not found in PATH.
-    goto fail
+    echo Windows PowerShell 5.1 is required. Restore Windows PowerShell in Windows or add %%SystemRoot%%\System32\WindowsPowerShell\v1.0 to PATH.
+    echo https://learn.microsoft.com/powershell/scripting/windows-powershell/install/installing-windows-powershell
+    pause
+    popd
+    exit /b 1
 )
-
-set "AIMBOT_WRAPPER_ARGS="
-set "AIMBOT_HAS_NONINTERACTIVE="
-set "AIMBOT_HAS_DOWNLOAD_OPTION="
-for %%A in (%*) do (
-    if /I "%%~A"=="-NonInteractive" set "AIMBOT_HAS_NONINTERACTIVE=1"
-    if /I "%%~A"=="-DownloadOrUpdateNeeded" set "AIMBOT_HAS_DOWNLOAD_OPTION=1"
-)
-if not defined AIMBOT_HAS_NONINTERACTIVE set "AIMBOT_WRAPPER_ARGS=%AIMBOT_WRAPPER_ARGS% -NonInteractive"
-if not defined AIMBOT_HAS_DOWNLOAD_OPTION set "AIMBOT_WRAPPER_ARGS=%AIMBOT_WRAPPER_ARGS% -DownloadOrUpdateNeeded $true"
-
-echo [build-cuda] Checking dependencies and OpenCV automatically.
-powershell -NoProfile -ExecutionPolicy Bypass -File "tools\build_cuda.ps1" %AIMBOT_WRAPPER_ARGS% %*
-if errorlevel 1 goto fail
-
+set "PROMPT_ARG="
+if "%~1"=="" set "PROMPT_ARG=-InteractiveCheck"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\tools\build_cuda.ps1" %PROMPT_ARG% %*
+set "RESULT=%ERRORLEVEL%"
+if not "%RESULT%"=="0" echo [cuda] Stopped with code %RESULT%. See the first error above.
 popd
-exit /b 0
-
-:fail
-set "AIMBOT_EXIT_CODE=%ERRORLEVEL%"
-if "%AIMBOT_EXIT_CODE%"=="0" set "AIMBOT_EXIT_CODE=1"
-echo [build-cuda] Failed with exit code %AIMBOT_EXIT_CODE%.
-popd
-exit /b %AIMBOT_EXIT_CODE%
-
-:usage
-echo Usage: build_cuda.bat [tools\build_cuda.ps1 arguments] [extra CMake arguments]
-echo.
-echo Common options:
-echo   -OpenCvAlreadyBuilt $true
-echo   -DownloadOrUpdateNeeded $true
-echo   -UseLatestPackages
-echo   -OpenBrowserForDownloads
-echo   -CudaArchBin 8.6
-echo   -CudaArchBin all
-echo   -OpenCvBuildList cudev,core,imgproc,imgcodecs,videoio,highgui,dnn,cudaarithm,cudaimgproc,cudawarping
-echo   -OpenCvMaxCpuCount 2
-echo   -OpenCvCleanBuild
-echo.
-echo Defaults:
-echo   BuildDir=build\cuda
-echo   Configuration=Release
-echo   Generator=Ninja Multi-Config
-echo   NonInteractive dependency checks enabled by this wrapper
+if "%~1"=="" pause
+exit /b %RESULT%
+:help
+echo build_cuda.bat [-CheckOnly] [-NonInteractive] [-Configuration Release] [-OpenCvMaxCpuCount 2]
 exit /b 0

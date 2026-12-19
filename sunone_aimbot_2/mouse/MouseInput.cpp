@@ -7,6 +7,8 @@
 #include <Windows.h>
 
 #include "MouseInput.h"
+#include "NetEndpoint.h"
+#include "FerrumSerial.h"
 
 #include <atomic>
 #include <memory>
@@ -20,8 +22,6 @@
 #include "RP2350.h"
 #include "Teensy41RawHid.h"
 #include "config.h"
-#include "ghub.h"
-#include "rzctl.h"
 
 namespace
 {
@@ -40,32 +40,14 @@ bool logicalButtonPressed(
     return false;
 }
 
-bool sendWin32Move(int dx, int dy)
-{
-    INPUT input{ 0 };
-    input.type = INPUT_MOUSE;
-    input.mi.dx = dx;
-    input.mi.dy = dy;
-    input.mi.dwFlags = MOUSEEVENTF_MOVE | MOUSEEVENTF_VIRTUALDESK;
-    return SendInput(1, &input, sizeof(INPUT)) == 1;
-}
-
-bool sendWin32Click(DWORD flag)
-{
-    INPUT input{ 0 };
-    input.type = INPUT_MOUSE;
-    input.mi.dwFlags = flag;
-    return SendInput(1, &input, sizeof(INPUT)) == 1;
-}
-
-class Win32MouseInput final : public IMouseInput
+class DisabledMouseInput final : public IMouseInput
 {
 public:
-    const char* name() const override { return "WIN32"; }
-    bool isOpen() const override { return true; }
-    bool move(int dx, int dy) override { return sendWin32Move(dx, dy); }
-    bool leftDown() override { return sendWin32Click(MOUSEEVENTF_LEFTDOWN); }
-    bool leftUp() override { return sendWin32Click(MOUSEEVENTF_LEFTUP); }
+    const char* name() const override { return "OFF"; }
+    bool isOpen() const override { return false; }
+    bool move(int, int) override { return false; }
+    bool leftDown() override { return false; }
+    bool leftUp() override { return false; }
 };
 
 class ArduinoMouseInput final : public IMouseInput
@@ -257,64 +239,13 @@ private:
     std::unique_ptr<Teensy41RawHid> device_;
 };
 
-class GHubMouseInput final : public IMouseInput
-{
-public:
-    GHubMouseInput()
-        : device_(std::make_unique<GhubMouse>())
-    {
-        open_ = device_ && device_->mouse_xy(0, 0);
-    }
-
-    ~GHubMouseInput() override
-    {
-        if (device_)
-            device_->mouse_close();
-    }
-
-    const char* name() const override { return "GHUB"; }
-    bool isOpen() const override { return device_ && open_; }
-    bool move(int dx, int dy) override { return isOpen() && device_->mouse_xy(dx, dy); }
-    bool leftDown() override { return isOpen() && device_->mouse_down(); }
-    bool leftUp() override { return isOpen() && device_->mouse_up(); }
-    GhubMouse* ghub() override { return device_.get(); }
-
-private:
-    std::unique_ptr<GhubMouse> device_;
-    bool open_ = false;
-};
-
-class RazerMouseInput final : public IMouseInput
-{
-public:
-    RazerMouseInput()
-        : device_(std::make_unique<RzctlMouse>())
-    {
-    }
-
-    ~RazerMouseInput() override
-    {
-        if (device_)
-            device_->mouse_close();
-    }
-
-    const char* name() const override { return "RAZER"; }
-    bool isOpen() const override { return device_ && device_->isOpen(); }
-    bool move(int dx, int dy) override { return isOpen() && device_->mouse_xy(dx, dy); }
-    bool leftDown() override { return isOpen() && device_->mouse_down(); }
-    bool leftUp() override { return isOpen() && device_->mouse_up(); }
-    RzctlMouse* razer() override { return device_.get(); }
-
-private:
-    std::unique_ptr<RzctlMouse> device_;
-};
-
 class KmboxNetMouseInput final : public IMouseInput
 {
 public:
-    KmboxNetMouseInput(const std::string& ip, const std::string& port, const std::string& uuid)
-        : state_(std::make_shared<State>())
+    KmboxNetMouseInput(const char* label, const std::string& ip, const std::string& port, const std::string& uuid)
+        : label_(label), state_(std::make_shared<State>())
     {
+        if (!validNetEndpoint(ip, port, uuid)) return;
         state_->connecting.store(true);
         std::thread([state = state_, ip, port, uuid] {
             auto device = std::make_unique<KmboxNetConnection>(ip, port, uuid);
@@ -336,7 +267,7 @@ public:
         state_->connecting.store(false);
     }
 
-    const char* name() const override { return "KMBOX_NET"; }
+    const char* name() const override { return label_; }
     bool isOpen() const override
     {
         std::lock_guard<std::mutex> lock(state_->mutex);
@@ -420,6 +351,7 @@ private:
         std::atomic<bool> connecting{ false };
     };
 
+    const char* label_;
     std::shared_ptr<State> state_;
 };
 
@@ -526,26 +458,13 @@ private:
 
 std::optional<MouseInputMethod> ParseMouseInputMethod(const std::string& method)
 {
-    if (method == "WIN32")
-        return MouseInputMethod::Win32;
-    if (method == "GHUB")
-        return MouseInputMethod::GHub;
-    if (method == "RAZER")
-        return MouseInputMethod::Razer;
-    if (method == "ARDUINO")
-        return MouseInputMethod::Arduino;
-    if (method == "RP2350")
-        return MouseInputMethod::RP2350;
-    if (method == "TEENSY41")
-        return MouseInputMethod::Teensy41;
-    if (method == "TEENSY41_HID")
-        return MouseInputMethod::Teensy41Hid;
+    if (method == "OFF") return MouseInputMethod::Disabled;
+    if (method == "FERRUM_SERIAL") return MouseInputMethod::FerrumSerial;
+    if (method == "FERRUM_LEGACY") return MouseInputMethod::FerrumLegacy;
+    if (method == "FERRUM") return MouseInputMethod::Ferrum;
+    if (method == "CATBOX_KM_NET") return MouseInputMethod::CatBoxKmNet;
     if (method == "KMBOX_NET")
         return MouseInputMethod::KmboxNet;
-    if (method == "KMBOX_A")
-        return MouseInputMethod::KmboxA;
-    if (method == "MAKCU")
-        return MouseInputMethod::Makcu;
     return std::nullopt;
 }
 
@@ -553,55 +472,34 @@ std::string MouseInputMethodName(MouseInputMethod method)
 {
     switch (method)
     {
-    case MouseInputMethod::GHub: return "GHUB";
-    case MouseInputMethod::Razer: return "RAZER";
-    case MouseInputMethod::Arduino: return "ARDUINO";
-    case MouseInputMethod::RP2350: return "RP2350";
-    case MouseInputMethod::Teensy41: return "TEENSY41";
-    case MouseInputMethod::Teensy41Hid: return "TEENSY41_HID";
+    case MouseInputMethod::FerrumSerial: return "FERRUM_SERIAL";
+    case MouseInputMethod::FerrumLegacy: return "FERRUM_LEGACY";
+    case MouseInputMethod::Ferrum: return "FERRUM";
+    case MouseInputMethod::CatBoxKmNet: return "CATBOX_KM_NET";
     case MouseInputMethod::KmboxNet: return "KMBOX_NET";
-    case MouseInputMethod::KmboxA: return "KMBOX_A";
-    case MouseInputMethod::Makcu: return "MAKCU";
-    case MouseInputMethod::Win32:
+    case MouseInputMethod::Disabled:
     default:
-        return "WIN32";
+        return "OFF";
     }
 }
 
 std::unique_ptr<IMouseInput> CreateMouseInputDevice(const Config& config)
 {
-    const MouseInputMethod method = ParseMouseInputMethod(config.input_method).value_or(MouseInputMethod::Win32);
+    const MouseInputMethod method = ParseMouseInputMethod(config.input_method).value_or(MouseInputMethod::Disabled);
     switch (method)
     {
-    case MouseInputMethod::Arduino:
-        return std::make_unique<ArduinoMouseInput>(
-            config.arduino_port,
-            static_cast<unsigned int>(config.arduino_baudrate),
-            config.arduino_enable_keys);
-    case MouseInputMethod::RP2350:
-        return std::make_unique<RP2350MouseInput>(
-            config.rp2350_port,
-            static_cast<unsigned int>(config.rp2350_baudrate),
-            config.rp2350_enable_keys);
-    case MouseInputMethod::Teensy41:
-        return std::make_unique<Teensy41MouseInput>(config.arduino_port, static_cast<unsigned int>(config.arduino_baudrate));
-    case MouseInputMethod::Teensy41Hid:
-        return std::make_unique<Teensy41RawHidMouseInput>(config);
-    case MouseInputMethod::GHub:
-        return std::make_unique<GHubMouseInput>();
-    case MouseInputMethod::Razer:
-        return std::make_unique<RazerMouseInput>();
+    case MouseInputMethod::FerrumSerial:
+        return std::make_unique<ferrum::SerialInput<>>(config.ferrum_serial_port, false, 115200);
+    case MouseInputMethod::FerrumLegacy:
+        return std::make_unique<ferrum::SerialInput<>>(config.ferrum_legacy_port, true, config.ferrum_legacy_baud);
+    case MouseInputMethod::Ferrum:
+        return std::make_unique<KmboxNetMouseInput>("FERRUM", config.ferrum_ip, config.ferrum_port, config.ferrum_uuid);
+    case MouseInputMethod::CatBoxKmNet:
+        return std::make_unique<KmboxNetMouseInput>("CATBOX_KM_NET", config.catbox_ip, config.catbox_port, config.catbox_uuid);
     case MouseInputMethod::KmboxNet:
-        return std::make_unique<KmboxNetMouseInput>(config.kmbox_net_ip, config.kmbox_net_port, config.kmbox_net_uuid);
-    case MouseInputMethod::KmboxA:
-        return std::make_unique<KmboxAMouseInput>(config.kmbox_a_pidvid);
-    case MouseInputMethod::Makcu:
-        return std::make_unique<MakcuMouseInput>(
-            config.makcu_port,
-            static_cast<unsigned int>(config.makcu_baudrate),
-            config.makcu_enable_keys);
-    case MouseInputMethod::Win32:
+        return std::make_unique<KmboxNetMouseInput>("KMBOX_NET", config.kmbox_net_ip, config.kmbox_net_port, config.kmbox_net_uuid);
+    case MouseInputMethod::Disabled:
     default:
-        return std::make_unique<Win32MouseInput>();
+        return std::make_unique<DisabledMouseInput>();
     }
 }

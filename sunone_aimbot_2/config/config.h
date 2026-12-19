@@ -9,6 +9,12 @@
 class Config
 {
 public:
+    static const std::vector<std::string>& inputMethods()
+    {
+        static const std::vector<std::string> methods{ "OFF", "KMBOX_NET", "FERRUM", "FERRUM_SERIAL", "FERRUM_LEGACY", "CATBOX_KM_NET" };
+        return methods;
+    }
+
     // Capture
     std::string capture_method; // "duplication_api", "winrt", "virtual_camera", "udp_capture"
     std::string capture_target;
@@ -61,7 +67,9 @@ public:
 
     bool easynorecoil;
     float easynorecoilstrength;
-    std::string input_method; // "WIN32", "GHUB", "RAZER", "ARDUINO", "RP2350", "TEENSY41", "TEENSY41_HID", "KMBOX_NET", "KMBOX_A", "MAKCU"
+
+
+    std::string input_method = "OFF";
 
     // Wind mouse
     bool wind_mouse_enabled;
@@ -91,6 +99,16 @@ public:
     int teensy_hid_open_index;
     int teensy_hid_packet_timeout_ms;
     int teensy_hid_reconnect_interval_ms;
+
+    std::string ferrum_serial_port;
+    std::string ferrum_legacy_port;
+    int ferrum_legacy_baud = 115200;
+    std::string ferrum_ip;
+    std::string ferrum_port;
+    std::string ferrum_uuid;
+    std::string catbox_ip;
+    std::string catbox_port;
+    std::string catbox_uuid;
 
     // kmbox_net
     std::string kmbox_net_ip;

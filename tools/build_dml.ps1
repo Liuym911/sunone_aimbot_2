@@ -1,4 +1,4 @@
-[CmdletBinding(PositionalBinding = $false)]
+﻿[CmdletBinding(PositionalBinding = $false)]
 param(
     [string]$RepoRoot = "",
     [string]$BuildDir = "build\dml",
@@ -9,6 +9,8 @@ param(
     [object]$DownloadOrUpdateNeeded = $null,
     [switch]$UseLatestPackages,
     [switch]$NonInteractive,
+    [switch]$InteractiveCheck,
+    [switch]$CheckOnly,
     [switch]$DryRun,
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$ExtraCMakeArgs
@@ -18,6 +20,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 . "$PSScriptRoot\build_common.ps1"
+. "$PSScriptRoot\check_build.ps1"
 
 if (-not [string]::IsNullOrWhiteSpace($RepoRoot)) {
     $script:RepoRootOverride = $RepoRoot
@@ -29,15 +32,19 @@ try {
     Push-Location $repo
     $pushedLocation = $true
 
-    $allowDownloads = Resolve-OptionalBoolean -Value $DownloadOrUpdateNeeded -Question "Download or update needed files?" -Default $true -NonInteractive:$NonInteractive
-
-    Import-VisualStudioEnvironment
+    $showPrompt = $InteractiveCheck -and !$NonInteractive
+    $NonInteractive = $true
+    if (!(Initialize-BuildCheck $false $Configuration $showPrompt ([bool]$CheckOnly) $false)) { exit 2 }
+    if ($CheckOnly) { exit 0 }
+    $jobs = Get-BuildJobs
+    Write-Host "[并行] 自动选择 $jobs 个编译任务"
+    $allowDownloads = Resolve-OptionalBoolean -Value $DownloadOrUpdateNeeded -Question "Download or update needed files?" -Default $true -NonInteractive
     $ninja = Ensure-Ninja -AllowDownload:$allowDownloads -DryRun:$DryRun
     Restore-NuGetPackages -UseLatest:$UseLatestPackages -AllowDownload:$allowDownloads -DryRun:$DryRun
     Ensure-CoreSourceModules -AllowDownload:$allowDownloads -DryRun:$DryRun
 
     $opencvDmlRoot = Resolve-RepoPath "sunone_aimbot_2\modules\opencv\build\dml"
-    $opencvLayout = Get-OpenCvWorldLayout -Root $opencvDmlRoot -Configuration $Configuration
+    $opencvLayout = Get-OpenCvWorldLayout -Root $opencvDmlRoot -Configuration $(if ($Configuration -eq "Debug") {"Debug"} else {"Release"})
     $opencvBuilt = Resolve-OpenCvAlreadyBuilt -Value $OpenCvAlreadyBuilt -Backend "dml" -Layout $opencvLayout -NonInteractive:$NonInteractive
     if (-not $opencvBuilt -or -not $opencvLayout) {
         if (-not $allowDownloads) {
@@ -100,7 +107,7 @@ try {
     Invoke-External "cmake" @(
         "--build", (ConvertTo-CMakePath $buildPath),
         "--config", $Configuration,
-        "--parallel"
+        "--parallel", "$jobs"
     ) -DryRun:$DryRun
 
     Write-BuildStep "Done: $BuildDir\$Configuration\ai.exe" "dml"

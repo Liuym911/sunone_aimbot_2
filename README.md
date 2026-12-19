@@ -1,10 +1,14 @@
+V5 Windows 编译请先阅读[新电脑测试说明](新电脑测试说明.txt)。
+
+GitHub 源码不包含完整离线包附带的 Ninja、MinGit、SimpleIni.h、serial、OpenCV 源码和下载缓存。首次克隆后，在项目根目录运行 `build_cuda.bat -CheckOnly` 或 `build_dml.bat -CheckOnly`，按提示补齐依赖。
+
 <div align="center">
 
 # Sunone Aimbot 2 (C++)
 
 [![C++](https://img.shields.io/badge/C%2B%2B-17-blue)](https://github.com/SunOner/sunone_aimbot_2)
 [![GitHub stars](https://img.shields.io/github/stars/SunOner/sunone_aimbot_2?color=ffb500)](https://github.com/SunOner/sunone_aimbot_2)
-[![CUDA 13.1](https://img.shields.io/badge/CUDA-13.1-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-downloads)
+[![CUDA 13.2](https://img.shields.io/badge/CUDA-13.2-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-downloads)
 [![Discord server](https://badgen.net/discord/online-members/37WVp6sNEh)](https://discord.gg/37WVp6sNEh)
 
   <p>
@@ -45,13 +49,13 @@ Precompiled `.exe` builds are provided for both CUDA (NVIDIA only) and DirectML 
 * **Works on:**
 
 	* NVIDIA GPUs **GTX 1660, RTX 2000/3000/4000/5000**
-	* **Requires:** latest NVIDIA graphics driver and CUDA 13.1
+	* **Requires:** latest NVIDIA graphics driver and CUDA 13.2
 	* Windows 10/11 (x64)
 * **Not supported:** GTX 10xx/Pascal and older (TensorRT limitation)
 * **Includes CUDA+TensorRT runtime files in the precompiled build**
 * TensorRT-10.14.1.48 is only needed separately when building from source.
 
-Before using the CUDA build, update your NVIDIA graphics driver to the latest available version, then install [CUDA 13.1](https://developer.nvidia.com/cuda-13-1-0-download-archive). Do this before troubleshooting missing CUDA DLLs or launch-close issues.
+Before using the CUDA build, update your NVIDIA graphics driver to the latest available version, then install [CUDA 13.2](https://developer.nvidia.com/cuda-13-2-0-download-archive). Do this before troubleshooting missing CUDA DLLs or launch-close issues.
 
 **Both versions are ready-to-use: just download, unpack, run `ai.exe`.**
 
@@ -60,7 +64,7 @@ Before using the CUDA build, update your NVIDIA graphics driver to the latest av
 ## How to Run (For Precompiled Builds)
 
 1. **Download and unpack your chosen version (see links above).**
-2. For CUDA build, first update your NVIDIA graphics driver to the latest version, then install [CUDA 13.1](https://developer.nvidia.com/cuda-13-1-0-download-archive) if not already installed.
+2. For CUDA build, first update your NVIDIA graphics driver to the latest version, then install [CUDA 13.2](https://developer.nvidia.com/cuda-13-2-0-download-archive) if not already installed.
 3. For DML build, no extra software is needed.
 4. **Run `ai.exe`.**
    On first launch, the model will be exported (may take up to 5 minutes).

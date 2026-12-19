@@ -1,0 +1,32 @@
+﻿V5 新电脑测试说明  |  Windows x64
+
+解压至新的短路径，例如 C:\sun。请保留 tools 和 modules 下的隐藏目录。两个 BAT 各自独立，按需要运行一个即可。
+
+build_cuda.bat   NVIDIA CUDA / TensorRT，输出 build\cu44\Release\ai.exe
+build_dml.bat    DirectML，输出 build\dml\Release\ai.exe
+
+双击会检查环境。若缺少组件，窗口列出下载地址及安装位置。输入 Y 只打开所缺组件的下载页面。安装完成后关闭旧终端，再双击同一 BAT。
+只检查环境可在项目根目录的 CMD 输入 build_cuda.bat -CheckOnly 或 build_dml.bat -CheckOnly。CUDA 会在临时目录试编译一个最小文件，不会编译项目。
+
+两个入口都需要
+• Visual Studio Build Tools 或完整 VS，安装“使用 C++ 的桌面开发”、Windows 10/11 SDK 和 C++ CMake 工具。https://visualstudio.microsoft.com/zh-hans/downloads/
+• CMake 3.24 或更高版本。可从 https://cmake.org/download/ 安装 x64 MSI 并加入 PATH。
+• 已附带 Ninja、MinGit、SimpleIni.h、serial。请勿单独复制 BAT。Git 在 OpenCV 源码齐全时可以不另装。
+
+CUDA 专用
+1. 用 Visual Studio Installer 修改安装，在单个组件中搜索 14.44，勾选 MSVC v143 x64/x86。可与其他工具集共存。
+2. CUDA Toolkit 13.2 Windows x86_64，默认安装到 C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.2
+   https://developer.nvidia.com/cuda-13-2-0-download-archive
+3. 从 https://developer.nvidia.com/tensorrt/download/10x 下载 TensorRT 10.16 Windows x64、CUDA 13.2 对应 ZIP。
+   以 BAT 所在文件夹为起点，解压为 sunone_aimbot_2\modules\TensorRT-10.16.1.11\ ，其下直接有 bin、include 和 lib。
+4. 已附带 OpenCV 4.13.0、Contrib 和 22 个下载缓存。首次构建需要编译，已有完整安装时自动复用。
+   并行度根据逻辑处理器数和可用内存选择，最多 8 个任务。需要限制 OpenCV 时可执行 build_cuda.bat -OpenCvMaxCpuCount 2。
+
+DirectML 专用
+首次构建需要联网还原 NuGet 包，存放在 packages。若自动下载失败，可从 https://www.nuget.org/downloads 下载 nuget.exe 放到 tools\.bin。
+OpenCV Windows 预编译包来自 https://github.com/opencv/opencv/releases/tag/4.13.0 ，可手动放到 sunone_aimbot_2\modules\_downloads\opencv-4.13.0-windows.exe。
+检查通过只表示本地构建工具可用，不能保证网络还原成功。
+
+启动时请保留 ai.exe 旁的 DLL。目标检测模型另备。把 ONNX 模型放入 ai.exe 同目录的 models 文件夹，在“视觉 → 目标检测推理”中选择。
+新电脑首次启动不要复制旧 node_graphs.ini。Home → 视觉 → 04 采集与检测预览，启用默认为假，改为真并保持节点展开可见。默认每秒 15 帧，图片尺寸 320。
+新配置默认关闭鼠标输出。CAT BOX 仅保留 KMBox Net 兼容选项，未接入原生协议。

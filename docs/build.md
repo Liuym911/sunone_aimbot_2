@@ -33,22 +33,14 @@ Install Visual Studio, GPU drivers and NVIDIA SDKs separately.
 ### CUDA Requirements
 
 - Supported NVIDIA GPU. GTX 10xx/Pascal and older are not supported by the current TensorRT path.
-- CUDA Toolkit 13.1 or newer at runtime. The current dependency resolver prefers CUDA 13.2 + TensorRT 10.16 when available, with CUDA 13.1 + TensorRT 10.14 as a fallback profile.
+- CUDA Toolkit 13.2, TensorRT 10.16 and MSVC v143 14.44 (x64/x86).
 - TensorRT 10 Windows binary SDK and OpenCV 4.13.0 with CUDA; see [dependency paths](#6-dependency-layout).
 
 cuDNN is optional. Inference uses TensorRT; OpenCV DNN CUDA/cuDNN is disabled by default.
 
 ## 3. First-Time Build
 
-From the repository root, run the interactive launcher:
-
-```powershell
-.\BUILDER.bat
-```
-
-Choose DML or CUDA and allow downloads unless dependencies are already installed.
-
-Direct backend wrappers are also available:
+Run one launcher from the project root. Append -CheckOnly to check prerequisites without building the project.
 
 ```powershell
 .\build_dml.bat
@@ -80,18 +72,11 @@ Use `-OpenCvCleanBuild` when changing the OpenCV module list.
 
 ## 4. Fast Local Rebuild
 
-After a full wrapper build:
-
-```powershell
-.\build_no-options.bat -Backend DML
-.\build_no-options.bat -Backend CUDA
-```
-
-This builds the existing app target without dependency setup or CMake reconfiguration. Rerun the full backend wrapper after dependency or build-system changes.
+Rerun the same launcher. Ninja reuses the build tree and the scripts check for an existing OpenCV installation.
 
 ## 5. What the Wrappers Prepare
 
-Full wrappers import `VsDevCmd.bat`, restore backend dependencies, prepare OpenCV and build `ai.exe` with Ninja Multi-Config. Dependency diagnostics are written to `build\dependency-resolution.json`.
+Full wrappers import `vcvarsall.bat`, restore backend dependencies, prepare OpenCV and build `ai.exe` with Ninja Multi-Config. Dependency diagnostics are written to `build\dependency-resolution.json`.
 
 ## 6. Dependency Layout
 
@@ -110,7 +95,7 @@ Default outputs:
 
 ```text
 build\dml\Release\ai.exe
-build\cuda\Release\ai.exe
+build\cu44\Release\ai.exe
 ```
 
 Place detector models in `models` and depth models in `depth_models` beside `ai.exe`. Runtime paths resolve from that folder. `screenshots` is created when an image is saved.
@@ -169,7 +154,7 @@ After source or build-system changes, build both supported backends through thei
 
 ```powershell
 ctest --test-dir build/dml -C Release --output-on-failure
-ctest --test-dir build/cuda -C Release --output-on-failure
+ctest --test-dir build/cu44 -C Release --output-on-failure
 ```
 
 Run `ai.exe` from the backend's output folder for a smoke test. See [provider benchmarks](guides/recipes.md#provider-benchmark) and [editor preview/benchmarks](guides/node-graphs.md#preview-and-performance-checks) for isolated checks.
@@ -178,7 +163,6 @@ Run `ai.exe` from the backend's output folder for a smoke test. See [provider be
 
 | Problem | What to check |
 |---|---|
-| `Build tree not found` from `build_no-options` | Run the full wrapper for that backend first. |
 | CMake rejects the generator | Use the wrappers. The automated path expects Ninja or Ninja Multi-Config. |
 | DML OpenCV missing | Run `.\build_dml.bat` with downloads enabled, or set `AIMBOT_OPENCV_DML_ROOT`. |
 | CUDA dependency missing | Install CUDA Toolkit and extract the TensorRT Windows binary SDK under `sunone_aimbot_2\modules`, then rerun `.\build_cuda.bat`. |

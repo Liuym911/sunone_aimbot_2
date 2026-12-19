@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param()
 
 Set-StrictMode -Version Latest
@@ -546,8 +546,8 @@ function Find-CudnnRoot {
 
 function Get-BestCompatibleCudaDependencySet {
     $gpu = Get-NvidiaGpuInfo
-    $cudaRoot = Get-CudaInstallations | Select-Object -First 1
-    $tensorRtRoot = Find-TensorRtRoot
+    $cudaRoot = if ($env:PINNED_CL -and $env:SUN_TRT_ROOT) { $env:CUDA_PATH } else { Get-CudaInstallations | Select-Object -First 1 }
+    $tensorRtRoot = if ($env:PINNED_CL -and $env:SUN_TRT_ROOT) { $env:SUN_TRT_ROOT } else { Find-TensorRtRoot }
     $cudnnRoot = Find-CudnnRoot
 
     $cudaVersion = ''
@@ -667,6 +667,29 @@ function Copy-ManualDownloadsToCache {
     $copied = @()
 
     foreach ($item in $Items) {
+        # Prefer the verified Windows installers packaged alongside build_cuda.bat.
+        $bundle = @{
+            cuda = @{ name = 'cuda_13.2.0_windows.exe'; sha256 = '9d4cf64b3e9dc7b1dcc9df9337a977478c930c67f5598df9c6f842fae747d241' }
+            tensorrt = @{ name = 'TensorRT-10.16.1.11.Windows.amd64.cuda-13.2.zip'; sha256 = '7c853a0e8e9e65935add3d20f89ebfa1971f8e5ab5dce25d4532aecda52c232b' }
+        }
+        if ($bundle.ContainsKey($item.id)) {
+            $entry = $bundle[$item.id]
+            $local = Join-Path (Resolve-RepoPath 'installers') $entry.name
+            if (Test-Path -LiteralPath $local -PathType Leaf) {
+                Write-BuildStep "Checking bundled $($entry.name)" "dependencies"
+                if ((Get-FileHash -LiteralPath $local -Algorithm SHA256).Hash -ne $entry.sha256) {
+                    throw "Bundled installer failed SHA256 verification: $local"
+                }
+                $copied += [pscustomobject]@{
+                    id = $item.id
+                    source = $local
+                    cached = $local
+                    action = $item.action
+                    destination = $item.destination
+                }
+                continue
+            }
+        }
         $file = Find-DownloadedDependencyFile -Patterns $item.expectedFilePatterns -DownloadsDir $DownloadsDir
         if (-not $file) {
             throw "Missing downloaded file for $($item.name). Expected one of: $($item.expectedFilePatterns -join ', ')"

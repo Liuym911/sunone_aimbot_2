@@ -1,7 +1,7 @@
-[CmdletBinding(PositionalBinding = $false)]
+﻿[CmdletBinding(PositionalBinding = $false)]
 param(
     [string]$RepoRoot = "",
-    [string]$BuildDir = "build\cuda",
+    [string]$BuildDir = "build\cu44",
     [ValidateSet("Release", "RelWithDebInfo", "MinSizeRel", "Debug")]
     [string]$Configuration = "Release",
     [string]$Generator = "Ninja Multi-Config",
@@ -16,15 +16,31 @@ param(
     [int]$OpenCvMaxCpuCount = 0,
     [switch]$OpenCvCleanBuild,
     [switch]$NonInteractive,
+    [switch]$InteractiveCheck,
+    [switch]$CheckOnly,
     [switch]$DryRun,
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$ExtraCMakeArgs
 )
 
+
+function Confirm-CompilerCache([string]$dir) {
+    $lines = Get-Content -LiteralPath (Join-Path $dir 'CMakeCache.txt')
+    foreach ($key in 'CMAKE_C_COMPILER','CMAKE_CXX_COMPILER','CUDA_HOST_COMPILER','CMAKE_CUDA_HOST_COMPILER') {
+        $line = $lines | Where-Object { $_.StartsWith($key + ':') } | Select-Object -First 1
+        Write-Host "[CHECK] $line"
+        if (!$line -or (($line -split '=',2)[1].Replace('\','/') -ne $env:PINNED_CL)) {
+            throw "Compiler mismatch: $key. Expected $env:PINNED_CL"
+        }
+    }
+    Write-Host '[OK] MSVC 14.44'
+}
+
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
 . "$PSScriptRoot\build_common.ps1"
+. "$PSScriptRoot\check_build.ps1"
 
 if (-not [string]::IsNullOrWhiteSpace($RepoRoot)) {
     $script:RepoRootOverride = $RepoRoot
@@ -36,9 +52,13 @@ try {
     Push-Location $repo
     $pushedLocation = $true
 
-    $allowDownloads = Resolve-OptionalBoolean -Value $DownloadOrUpdateNeeded -Question "Download or update needed files?" -Default $true -NonInteractive:$NonInteractive
-
-    Import-VisualStudioEnvironment
+    $showPrompt = $InteractiveCheck -and !$NonInteractive
+    $NonInteractive = $true
+    if (!(Initialize-BuildCheck $true $Configuration $showPrompt ([bool]$CheckOnly) ([bool]$OpenBrowserForDownloads))) { exit 2 }
+    if ($CheckOnly) { exit 0 }
+    $jobs = Get-BuildJobs
+    Write-Host "[并行] 自动选择 $jobs 个编译任务"
+    $allowDownloads = Resolve-OptionalBoolean -Value $DownloadOrUpdateNeeded -Question "Download or update needed files?" -Default $true -NonInteractive
     $ninja = Ensure-Ninja -AllowDownload:$allowDownloads -DryRun:$DryRun
     Ensure-CoreSourceModules -AllowDownload:$allowDownloads -DryRun:$DryRun
 
@@ -58,80 +78,16 @@ try {
         $effectiveOpenCvBuildList = ($opencvBuildModules | Select-Object -Unique) -join ","
     }
 
-    $downloadItems = @()
-    if (-not $resolution.CudaRoot) {
-        $downloadItems += New-DependencyDownloadItem `
-            -Id "cuda" `
-            -Name "CUDA Toolkit" `
-            -Version $resolution.DesiredCudaVersion `
-            -Reason "CUDA build requires nvcc.exe and CUDA runtime libraries." `
-            -DownloadUrl "https://developer.nvidia.com/cuda-downloads" `
-            -ExpectedFilePatterns @("cuda_*_windows*.exe", "cuda_*_win*.exe") `
-            -Destination "$env:ProgramFiles\NVIDIA GPU Computing Toolkit\CUDA" `
-            -Action "install"
-    }
-    if (-not $resolution.TensorRtRoot) {
-        $downloadItems += New-DependencyDownloadItem `
-            -Id "tensorrt" `
-            -Name "TensorRT" `
-            -Version $resolution.DesiredTensorRtVersion `
-            -Reason "CUDA build requires TensorRT headers, import libraries, and runtime DLLs." `
-            -DownloadUrl "https://developer.nvidia.com/tensorrt/download" `
-            -ExpectedFilePatterns @("TensorRT-10*.Windows*.zip", "TensorRT-10*.win10*.zip") `
-            -Destination (Resolve-RepoPath "sunone_aimbot_2\modules") `
-            -Action "extract"
-    }
-
-    if ($downloadItems.Count -gt 0) {
-        if (-not $allowDownloads) {
-            $manifest = Write-DependencyDownloadManifest -Items $downloadItems
-            throw "Required CUDA dependencies are missing. Download list written to $($manifest.MarkdownPath). Re-run with downloads enabled after downloading."
-        }
-
-        $copied = @(Invoke-GuidedDependencyDownloads -Items $downloadItems -OpenBrowser:$OpenBrowserForDownloads -NonInteractive:$NonInteractive -DryRun:$DryRun)
-        foreach ($item in $copied) {
-            if ($item.action -eq "install") {
-                Expand-DependencyArchive -ArchivePath $item.cached -Destination $item.destination
-            }
-            elseif ($item.action -eq "extract") {
-                Expand-DependencyArchive -ArchivePath $item.cached -Destination $item.destination
-            }
-        }
-        $resolution = Get-BestCompatibleCudaDependencySet
-        if (-not $resolution.TensorRtRoot -and ($copied | Where-Object { $_.id -eq "tensorrt" })) {
-            $trtFile = ($copied | Where-Object { $_.id -eq "tensorrt" } | Select-Object -First 1).cached
-            throw "TensorRT archive was extracted but a valid Windows SDK layout was not found. Expected include\NvInfer.h, lib\nvinfer_10.lib, and bin\nvinfer_10.dll under sunone_aimbot_2\modules\TensorRT-*. The file may be source code instead of the Windows binary SDK: $trtFile"
-        }
-    }
-
-    if (-not $resolution.CudaRoot) {
-        if ($DryRun) {
-            $resolution.CudaRoot = "C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.x"
-            $resolution.CudaVersion = "13.x"
-        }
-        else {
-            throw "CUDA Toolkit was not detected after dependency setup."
-        }
-    }
-    if (-not $resolution.TensorRtRoot) {
-        if ($DryRun) {
-            $resolution.TensorRtRoot = Resolve-RepoPath "sunone_aimbot_2\modules\TensorRT-10.x"
-        }
-        else {
-            throw "TensorRT was not detected after dependency setup."
-        }
-    }
-
+    if ($OpenCvMaxCpuCount -eq 0) { $OpenCvMaxCpuCount = $jobs }
+    if ($OpenCvCleanBuild) { $OpenCvAlreadyBuilt = $false }
     $opencvCudaInstall = Resolve-RepoPath "sunone_aimbot_2\modules\opencv\build\cuda\install"
-    $opencvLayout = Get-OpenCvWorldLayout -Root $opencvCudaInstall -Configuration $Configuration
+    $opencvLayout = Get-OpenCvWorldLayout -Root $opencvCudaInstall -Configuration $(if ($Configuration -eq "Debug") {"Debug"} else {"Release"})
     $opencvBuilt = Resolve-OpenCvAlreadyBuilt -Value $OpenCvAlreadyBuilt -Backend "cuda" -Layout $opencvLayout -NonInteractive:$NonInteractive
     if (-not $opencvBuilt -or -not $opencvLayout) {
         if ($SkipOpenCvBuild) {
             throw "CUDA OpenCV layout is missing or invalid: $opencvCudaInstall"
         }
-        if (-not $allowDownloads) {
-            throw "CUDA OpenCV is not built. Re-run with download/update enabled so sources can be cloned and built."
-        }
+
 
         $opencvGenerator = if ($Generator -eq "Ninja Multi-Config") { "Ninja" } else { $Generator }
         $opencvArgs = @(
@@ -148,6 +104,7 @@ try {
         if ($OpenCvMaxCpuCount -gt 0) {
             $opencvArgs += @("-MaxCpuCount", $OpenCvMaxCpuCount.ToString())
         }
+        if (!$allowDownloads) { $opencvArgs += "-SkipDownload" }
         if ($OpenCvCleanBuild) {
             $opencvArgs += "-CleanBuild"
         }
@@ -183,7 +140,12 @@ try {
         "-S", (ConvertTo-CMakePath $repo),
         "-B", (ConvertTo-CMakePath $buildPath),
         "-G", $Generator,
+        "-DCMAKE_C_COMPILER:FILEPATH=$env:PINNED_CL",
+        "-DCMAKE_CXX_COMPILER:FILEPATH=$env:PINNED_CL",
+        "-DCUDA_HOST_COMPILER:FILEPATH=$env:PINNED_CL",
+        "-DCMAKE_CUDA_HOST_COMPILER:FILEPATH=$env:PINNED_CL",
         "-DCMAKE_MAKE_PROGRAM=$(ConvertTo-CMakePath $ninja)",
+        "-DCUDAToolkit_ROOT=$(ConvertTo-CMakePath $resolution.CudaRoot)",
         "-DAIMBOT_USE_CUDA=ON",
         "-DAIMBOT_TENSORRT_ROOT=$(ConvertTo-CMakePath $resolution.TensorRtRoot)",
         "-DCMAKE_CUDA_FLAGS=--allow-unsupported-compiler",
@@ -198,12 +160,13 @@ try {
 
     Write-BuildStep "Configuring $BuildDir with $Generator" "cuda"
     Invoke-External "cmake" $cmakeArgs -DryRun:$DryRun
+        if (-not $DryRun) { Confirm-CompilerCache $buildPath }
 
     Write-BuildStep "Building $Configuration" "cuda"
     Invoke-External "cmake" @(
         "--build", (ConvertTo-CMakePath $buildPath),
         "--config", $Configuration,
-        "--parallel"
+        "--parallel", "$jobs"
     ) -DryRun:$DryRun
 
     Write-BuildStep "Done: $BuildDir\$Configuration\ai.exe" "cuda"

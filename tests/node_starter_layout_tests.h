@@ -32,8 +32,8 @@ void testStarterLayoutsAreExactAndPortable()
 {
     using namespace NodeGraph;
     // Reference geometry for the four default workflows.
-    const std::uint64_t expected[]={0xe4e139aed47a90ccull,0x3cdca1b0492c0d42ull,0x8c43540bee5288c8ull,0x6e297ff21a2a3ec1ull};
-    const std::size_t counts[]={40,27,13,28};auto workspace=defaults();std::string document,error;Workspace restored;
+    const std::uint64_t expected[]={0xe4e139aed47a90ccull,0x3cdca1b0492c0d42ull,0x8c43540bee5288c8ull,0x007894c6c0f6b287ull};
+    const std::size_t counts[]={40,27,13,29};auto workspace=defaults();std::string document,error;Workspace restored;
     require(validate(workspace,error),error.c_str());require(serialize(workspace,document,error)&&deserialize(document,restored,error),error.c_str());
     for(std::size_t index=0;index<GraphCount;++index)
     {
@@ -42,6 +42,19 @@ void testStarterLayoutsAreExactAndPortable()
         auto copy=workspace.graphs[index];require(!migrateStarterLayout(copy)&&starterGeometryHash(copy)==expected[index],"Legacy layout migration replaced a default layout");
     }
     const auto first=[&](NodeKind kind)->const Node&{for(const auto& graph:workspace.graphs)for(const auto& node:graph.nodes)if(node.kind==kind)return node;throw std::runtime_error("Missing default node");};
+    const auto& preview=first(NodeKind::ImagePreview);
+    require(parameter(preview,"enabled")==0&&parameter(preview,"draw_boxes")==1,"Starter preview must be opt-in with boxes");
+    require(parameter(node(restored.graphs[3],preview.id),"enabled")==0,"Preview auto-enabled on reload");
+    Service service;VisionFixture fixture;int conversions=0;bool original=false,boxes=false;
+    fixture.context.preview=[&](const Value& image,const DetectionStream& detections,const Node&) {
+        ++conversions;original=image.frame==fixture.source;boxes=bool(detections);
+        auto result=std::make_shared<PreviewImage>();result->width=result->height=1;result->rgba.resize(4,255);return Preview(result);
+    };
+    publish(service,restored);service.setPreviewNodes({previewKey(3,preview.id)});service.evaluateVision(fixture.context);
+    require(conversions==0,"Disabled starter preview converted a frame");
+    node(restored.graphs[3],preview.id).parameters["enabled"]=1;
+    publish(service,restored);service.setPreviewNodes({previewKey(3,preview.id)});service.evaluateVision(fixture.context);
+    require(conversions==1&&original&&boxes,"Starter preview did not receive capture and detections");
     require(parameter(first(NodeKind::RecoilStrength),"strength")==5,"Default recoil strength changed");
     require(textParameter(first(NodeKind::Inference),"model_path").empty()&&textParameter(first(NodeKind::DepthInference),"model_path").empty(),"Default inference model paths must be empty");
     for(const auto& node:workspace.graphs[3].nodes)
