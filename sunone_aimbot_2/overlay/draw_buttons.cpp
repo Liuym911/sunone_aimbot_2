@@ -28,7 +28,7 @@ bool drawButtonBindingRows(const char* rowLabel, std::vector<std::string>& bindi
 {
     if (key_names_cstrs.empty())
     {
-        ImGui::TextDisabled("No key list available.");
+        ImGui::TextDisabled("没有可用的按键列表。");
         return false;
     }
 
@@ -106,17 +106,17 @@ void drawBindingRowsAndMarkDirty(const char* rowLabel, std::vector<std::string>&
 
 void draw_buttons()
 {
-    if (OverlayUI::BeginSection("Hotkeys", "buttons_section_hotkeys"))
+    if (OverlayUI::BeginSection("快捷键", "buttons_section_hotkeys"))
     {
-        drawBindingRowsAndMarkDirty("Targeting", config.button_targeting);
-        drawBindingRowsAndMarkDirty("Shoot", config.button_shoot);
-        drawBindingRowsAndMarkDirty("Zoom", config.button_zoom);
-        drawBindingRowsAndMarkDirty("Exit", config.button_exit);
-        drawBindingRowsAndMarkDirty("Pause", config.button_pause);
-        drawBindingRowsAndMarkDirty("Reload settings and graphs", config.button_reload_config);
-        drawBindingRowsAndMarkDirty("Open Overlay", config.button_open_overlay);
+        drawBindingRowsAndMarkDirty("瞄准", config.button_targeting);
+        drawBindingRowsAndMarkDirty("射击", config.button_shoot);
+        drawBindingRowsAndMarkDirty("开镜", config.button_zoom);
+        drawBindingRowsAndMarkDirty("退出", config.button_exit);
+        drawBindingRowsAndMarkDirty("暂停", config.button_pause);
+        drawBindingRowsAndMarkDirty("重新加载设置和工作流", config.button_reload_config);
+        drawBindingRowsAndMarkDirty("打开悬浮菜单", config.button_open_overlay);
 
-        const auto row = OverlayUI::BeginSettingRow("Arrow tuning of active pages");
+        const auto row = OverlayUI::BeginSettingRow("用方向键微调已启用的工作流");
         if (ImGui::Checkbox("##value", &config.enable_arrows_settings))
             OverlayConfig_MarkDirty();
         OverlayUI::EndSettingRow(row);

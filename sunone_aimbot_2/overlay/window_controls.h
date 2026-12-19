@@ -89,9 +89,9 @@ struct Strip
             }
             if (hovered)
             {
-                const char* tooltip = index == 0 ? "Hide overlay\nUse the overlay hotkey to show it again." :
-                    index == 1 ? (active ? "Restore window size" : "Maximize window (keep taskbar visible)") :
-                    (active ? "Exit fullscreen (F11)" : "Fullscreen (F11)");
+                const char* tooltip = index == 0 ? "隐藏悬浮菜单\n按悬浮菜单快捷键可再次显示。" :
+                    index == 1 ? (active ? "还原窗口大小" : "最大化窗口（保留任务栏）") :
+                    (active ? "退出全屏（F11）" : "全屏（F11）");
                 ImGui::SetTooltip("%s", tooltip);
             }
             if (clicked) action = index == 0 ? Action::Hide : index == 1 ? Action::Maximize : Action::Fullscreen;

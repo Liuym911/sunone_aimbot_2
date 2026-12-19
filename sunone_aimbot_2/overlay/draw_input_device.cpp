@@ -15,7 +15,7 @@
 
 void draw_input_device()
 {
-    if (OverlayUI::BeginSection("Input Method", "mouse_section_input_method"))
+    if (OverlayUI::BeginSection("输入方式", "mouse_section_input_method"))
     {
         std::vector<std::string> input_methods = { "WIN32", "GHUB", "RAZER", "ARDUINO", "RP2350", "TEENSY41", "TEENSY41_HID", "KMBOX_NET", "KMBOX_A", "MAKCU" };
 
@@ -36,7 +36,7 @@ void draw_input_device()
             }
         }
 
-        if (OverlayUI::ComboRow("Mouse Input Method", &input_method_index, method_items.data(), static_cast<int>(method_items.size())))
+        if (OverlayUI::ComboRow("鼠标输入方式", &input_method_index, method_items.data(), static_cast<int>(method_items.size())))
         {
             std::string new_input_method = input_methods[input_method_index];
 
@@ -54,11 +54,11 @@ void draw_input_device()
             {
                 if (arduinoSerial->isOpen())
                 {
-                    ImGui::TextColored(ImVec4(0, 255, 0, 255), config.input_method == "TEENSY41" ? "Teensy 4.1 connected" : "Arduino connected");
+                    ImGui::TextColored(ImVec4(0, 255, 0, 255), config.input_method == "TEENSY41" ? "Teensy 4.1 已连接" : "Arduino 已连接");
                 }
                 else
                 {
-                    ImGui::TextColored(ImVec4(255, 0, 0, 255), config.input_method == "TEENSY41" ? "Teensy 4.1 not connected" : "Arduino not connected");
+                    ImGui::TextColored(ImVec4(255, 0, 0, 255), config.input_method == "TEENSY41" ? "Teensy 4.1 未连接" : "Arduino 未连接");
                 }
             }
 
@@ -85,7 +85,7 @@ void draw_input_device()
                 }
             }
 
-            if (OverlayUI::ComboRow(config.input_method == "TEENSY41" ? "Teensy Port" : "Arduino Port", &port_index, port_items.data(), static_cast<int>(port_items.size())))
+            if (OverlayUI::ComboRow(config.input_method == "TEENSY41" ? "Teensy 端口" : "Arduino 端口", &port_index, port_items.data(), static_cast<int>(port_items.size())))
             {
                 config.arduino_port = port_list[port_index];
                 OverlayConfig_MarkDirty();
@@ -116,7 +116,7 @@ void draw_input_device()
                 }
             }
 
-            if (OverlayUI::ComboRow(config.input_method == "TEENSY41" ? "Teensy Baudrate" : "Arduino Baudrate", &baud_rate_index, baud_rate_items.data(), static_cast<int>(baud_rate_items.size())))
+            if (OverlayUI::ComboRow(config.input_method == "TEENSY41" ? "Teensy 波特率" : "Arduino 波特率", &baud_rate_index, baud_rate_items.data(), static_cast<int>(baud_rate_items.size())))
             {
                 config.arduino_baudrate = baud_rate_list[baud_rate_index];
                 OverlayConfig_MarkDirty();
@@ -125,16 +125,16 @@ void draw_input_device()
 
             if (config.input_method == "TEENSY41")
             {
-                ImGui::TextDisabled("Uses the Teensy 4.1 serial mouse bridge protocol.");
+                ImGui::TextDisabled("使用 Teensy 4.1 串口鼠标桥接协议。");
             }
             else
             {
-                if (OverlayUI::CheckboxRow("Arduino 16-bit Mouse", &config.arduino_16_bit_mouse))
+                if (OverlayUI::CheckboxRow("Arduino 16 位鼠标", &config.arduino_16_bit_mouse))
                 {
                     OverlayConfig_MarkDirty();
                     input_method_changed.store(true);
                 }
-                if (OverlayUI::CheckboxRow("Arduino Enable Keys", &config.arduino_enable_keys))
+                if (OverlayUI::CheckboxRow("启用 Arduino 按键", &config.arduino_enable_keys))
                 {
                     OverlayConfig_MarkDirty();
                     input_method_changed.store(true);
@@ -147,11 +147,11 @@ void draw_input_device()
             {
                 if (rp2350Serial->isOpen())
                 {
-                    ImGui::TextColored(ImVec4(0, 255, 0, 255), "RP2350 connected");
+                    ImGui::TextColored(ImVec4(0, 255, 0, 255), "RP2350 已连接");
                 }
                 else
                 {
-                    ImGui::TextColored(ImVec4(255, 0, 0, 255), "RP2350 not connected");
+                    ImGui::TextColored(ImVec4(255, 0, 0, 255), "RP2350 未连接");
                 }
             }
 
@@ -178,7 +178,7 @@ void draw_input_device()
                 }
             }
 
-            if (OverlayUI::ComboRow("RP2350 Port", &port_index, port_items.data(), static_cast<int>(port_items.size())))
+            if (OverlayUI::ComboRow("RP2350 端口", &port_index, port_items.data(), static_cast<int>(port_items.size())))
             {
                 config.rp2350_port = port_list[port_index];
                 OverlayConfig_MarkDirty();
@@ -209,19 +209,19 @@ void draw_input_device()
                 }
             }
 
-            if (OverlayUI::ComboRow("RP2350 Baudrate", &baud_rate_index, baud_rate_items.data(), static_cast<int>(baud_rate_items.size())))
+            if (OverlayUI::ComboRow("RP2350 波特率", &baud_rate_index, baud_rate_items.data(), static_cast<int>(baud_rate_items.size())))
             {
                 config.rp2350_baudrate = baud_rate_list[baud_rate_index];
                 OverlayConfig_MarkDirty();
                 input_method_changed.store(true);
             }
 
-            if (OverlayUI::CheckboxRow("RP2350 16-bit Mouse", &config.rp2350_16_bit_mouse))
+            if (OverlayUI::CheckboxRow("RP2350 16 位鼠标", &config.rp2350_16_bit_mouse))
             {
                 OverlayConfig_MarkDirty();
                 input_method_changed.store(true);
             }
-            if (OverlayUI::CheckboxRow("RP2350 Enable Keys", &config.rp2350_enable_keys))
+            if (OverlayUI::CheckboxRow("启用 RP2350 按键", &config.rp2350_enable_keys))
             {
                 OverlayConfig_MarkDirty();
                 input_method_changed.store(true);
@@ -232,19 +232,19 @@ void draw_input_device()
             static const std::string ghub_version=get_ghub_version();
             if (ghub_version == "13.1.4")
             {
-                std::string ghub_version_label = "The correct version of Ghub is installed: " + ghub_version;
+                std::string ghub_version_label = "已安装兼容的 G HUB 版本：" + ghub_version;
                 ImGui::Text(ghub_version_label.c_str());
             }
             else
             {
-                ImGui::Text("The wrong version of Ghub is installed or the path to Ghub is not set by default.\nDefault system path: C:\\Program Files\\LGHUB");
-                if (OverlayUI::ButtonRow("GHub", "Open GHub Docs", "ghub_docs"))
+                ImGui::Text("G HUB 版本不兼容或未安装在默认位置。\n默认路径：C:\\Program Files\\LGHUB");
+                if (OverlayUI::ButtonRow("GHub", "打开 G HUB 文档", "ghub_docs"))
                 {
                     ShellExecute(0, 0, L"https://github.com/SunOner/sunone_aimbot_2/blob/main/docs/guides.md#g-hub-input-method", 0, 0, SW_SHOW);
                 }
             }
 
-            ImGui::TextColored(ImVec4(255, 0, 0, 255), "Use at your own risk, the method is detected in some games.");
+            ImGui::TextColored(ImVec4(255, 0, 0, 255), "请自行评估风险，部分游戏会检测这种方式。");
         }
         else if (config.input_method == "TEENSY41_HID")
         {
@@ -256,11 +256,11 @@ void draw_input_device()
 
             if (teensy41Connected)
             {
-                ImGui::TextColored(ImVec4(0, 255, 0, 255), "Teensy 4.1 RawHID connected");
+                ImGui::TextColored(ImVec4(0, 255, 0, 255), "Teensy 4.1 RawHID 已连接");
             }
             else
             {
-                ImGui::TextColored(ImVec4(255, 0, 0, 255), "Teensy 4.1 RawHID not connected");
+                ImGui::TextColored(ImVec4(255, 0, 0, 255), "Teensy 4.1 RawHID 未连接");
             }
 
             static char serial[64] = "";
@@ -300,16 +300,16 @@ void draw_input_device()
                 reconnect_ms = config.teensy_hid_reconnect_interval_ms;
             }
 
-            OverlayUI::InputTextRow("Serial", serial, sizeof(serial));
-            OverlayUI::InputTextRow("VID filter", vid, sizeof(vid));
-            OverlayUI::InputTextRow("PID filter", pid, sizeof(pid));
-            OverlayUI::InputIntRow("Usage Page", &usage_page);
-            OverlayUI::InputIntRow("Usage ID", &usage_id);
-            OverlayUI::InputIntRow("Open Index", &open_index);
-            OverlayUI::InputIntRow("Packet Timeout ms", &timeout_ms);
-            OverlayUI::InputIntRow("Reconnect ms", &reconnect_ms);
+            OverlayUI::InputTextRow("序列号", serial, sizeof(serial));
+            OverlayUI::InputTextRow("VID 筛选", vid, sizeof(vid));
+            OverlayUI::InputTextRow("PID 筛选", pid, sizeof(pid));
+            OverlayUI::InputIntRow("用途页", &usage_page);
+            OverlayUI::InputIntRow("用途 ID", &usage_id);
+            OverlayUI::InputIntRow("设备索引", &open_index);
+            OverlayUI::InputIntRow("数据包超时（毫秒）", &timeout_ms);
+            OverlayUI::InputIntRow("重连间隔（毫秒）", &reconnect_ms);
 
-            if (OverlayUI::ButtonRow("Teensy HID", "Save & Reconnect", "teensy_hid_save_reconnect"))
+            if (OverlayUI::ButtonRow("Teensy HID", "保存并重连", "teensy_hid_save_reconnect"))
             {
                 config.teensy_hid_serial = serial;
                 config.teensy_hid_vid_filter = vid;
@@ -330,19 +330,19 @@ void draw_input_device()
         {
             if (razerControl && razerControl->isOpen())
             {
-                ImGui::TextColored(ImVec4(0, 255, 0, 255), "Razer rzctl connected");
+                ImGui::TextColored(ImVec4(0, 255, 0, 255), "Razer rzctl 已连接");
             }
             else
             {
-                ImGui::TextColored(ImVec4(255, 0, 0, 255), "Razer rzctl not connected");
+                ImGui::TextColored(ImVec4(255, 0, 0, 255), "Razer rzctl 未连接");
             }
-            ImGui::Text("Requires rzctl.dll next to ai.exe.");
-            ImGui::TextColored(ImVec4(255, 0, 0, 255), "Use at your own risk, the method is detected in some games.");
+            ImGui::Text("请将 rzctl.dll 放在 ai.exe 同一目录。");
+            ImGui::TextColored(ImVec4(255, 0, 0, 255), "请自行评估风险，部分游戏会检测这种方式。");
         }
         else if (config.input_method == "WIN32")
         {
-            ImGui::TextColored(ImVec4(255, 255, 255, 255), "This is a standard mouse input method, it may not work in most games. Use GHUB, RAZER, ARDUINO, RP2350, TEENSY41, or TEENSY41_HID.");
-            ImGui::TextColored(ImVec4(255, 0, 0, 255), "Use at your own risk, the method is detected in some games.");
+            ImGui::TextColored(ImVec4(255, 255, 255, 255), "标准鼠标输入方式可能在大多数游戏中无效。可选 GHUB、RAZER、ARDUINO、RP2350、TEENSY41 或 TEENSY41_HID。");
+            ImGui::TextColored(ImVec4(255, 0, 0, 255), "请自行评估风险，部分游戏会检测这种方式。");
         }
         else if (config.input_method == "KMBOX_NET")
         {
@@ -367,10 +367,10 @@ void draw_input_device()
             }
 
             OverlayUI::InputTextRow("IP", ip, sizeof(ip));
-            OverlayUI::InputTextRow("Port", port, sizeof(port));
+            OverlayUI::InputTextRow("端口", port, sizeof(port));
             OverlayUI::InputTextRow("UUID", uuid, sizeof(uuid));
 
-            if (OverlayUI::ButtonRow("kmboxNet", "Save & Reconnect", "kmbox_net_save_reconnect"))
+            if (OverlayUI::ButtonRow("kmboxNet", "保存并重连", "kmbox_net_save_reconnect"))
             {
                 config.kmbox_net_ip = ip;
                 config.kmbox_net_port = port;
@@ -394,17 +394,17 @@ void draw_input_device()
 
             if (kmboxNetConnected)
             {
-                ImGui::TextColored(ImVec4(0, 255, 0, 255), "kmboxNet connected");
+                ImGui::TextColored(ImVec4(0, 255, 0, 255), "kmboxNet 已连接");
             }
             else
             {
-                ImGui::TextColored(ImVec4(255, 0, 0, 255), "kmboxNet not connected");
+                ImGui::TextColored(ImVec4(255, 0, 0, 255), "kmboxNet 未连接");
             }
 
             if (!kmboxNetConnected)
                 ImGui::BeginDisabled();
 
-            if (OverlayUI::ButtonRow("kmboxNet box", "Reboot box", "kmbox_net_reboot"))
+            if (OverlayUI::ButtonRow("kmboxNet 设备", "重启设备", "kmbox_net_reboot"))
             {
                 std::lock_guard<std::mutex> lock(inputDevicesMutex);
                 KmboxNetConnection* device =
@@ -415,7 +415,7 @@ void draw_input_device()
                     device->reboot();
             }
 
-            if (OverlayUI::ButtonRow("kmboxNet image", "Change image", "kmbox_net_image"))
+            if (OverlayUI::ButtonRow("kmboxNet 图片", "更换图片", "kmbox_net_image"))
             {
                 std::lock_guard<std::mutex> lock(inputDevicesMutex);
                 KmboxNetConnection* device =
@@ -445,9 +445,9 @@ void draw_input_device()
             }
 
             OverlayUI::InputTextRow("PIDVID", pidvid, sizeof(pidvid));
-            ImGui::TextDisabled("Format: PPPPVVVV (one field)");
+            ImGui::TextDisabled("格式为 PPPPVVVV（填在同一栏）");
 
-            if (OverlayUI::ButtonRow("kmboxA", "Save & Reconnect", "kmbox_a_save_reconnect"))
+            if (OverlayUI::ButtonRow("kmboxA", "保存并重连", "kmbox_a_save_reconnect"))
             {
                 config.kmbox_a_pidvid = pidvid;
                 last_pidvid = config.kmbox_a_pidvid;
@@ -457,11 +457,11 @@ void draw_input_device()
 
             if (kmboxASerial && kmboxASerial->isOpen())
             {
-                ImGui::TextColored(ImVec4(0, 255, 0, 255), "kmboxA connected");
+                ImGui::TextColored(ImVec4(0, 255, 0, 255), "kmboxA 已连接");
             }
             else
             {
-                ImGui::TextColored(ImVec4(255, 0, 0, 255), "kmboxA not connected");
+                ImGui::TextColored(ImVec4(255, 0, 0, 255), "kmboxA 未连接");
             }
         }
         else if (config.input_method == "MAKCU")
@@ -489,7 +489,7 @@ void draw_input_device()
                 }
             }
 
-            if (OverlayUI::ComboRow("Makcu Port", &port_index, port_items.data(), static_cast<int>(port_items.size())))
+            if (OverlayUI::ComboRow("Makcu 端口", &port_index, port_items.data(), static_cast<int>(port_items.size())))
             {
                 config.makcu_port = port_list[port_index];
                 OverlayConfig_MarkDirty();
@@ -517,14 +517,14 @@ void draw_input_device()
                 }
             }
 
-            if (OverlayUI::ComboRow("Makcu Baudrate", &baud_index, baud_items.data(), static_cast<int>(baud_items.size())))
+            if (OverlayUI::ComboRow("Makcu 波特率", &baud_index, baud_items.data(), static_cast<int>(baud_items.size())))
             {
                 config.makcu_baudrate = baud_list[baud_index];
                 OverlayConfig_MarkDirty();
                 input_method_changed.store(true);
             }
 
-            if (OverlayUI::CheckboxRow("Makcu Enable Keys", &config.makcu_enable_keys))
+            if (OverlayUI::CheckboxRow("启用 Makcu 按键", &config.makcu_enable_keys))
             {
                 OverlayConfig_MarkDirty();
                 input_method_changed.store(true);
@@ -532,11 +532,11 @@ void draw_input_device()
 
             if (makcuSerial && makcuSerial->isOpen())
             {
-                ImGui::TextColored(ImVec4(0, 255, 0, 255), "Makcu connected");
+                ImGui::TextColored(ImVec4(0, 255, 0, 255), "Makcu 已连接");
             }
             else
             {
-                ImGui::TextColored(ImVec4(255, 0, 0, 255), "Makcu not connected");
+                ImGui::TextColored(ImVec4(255, 0, 0, 255), "Makcu 未连接");
             }
         }
 

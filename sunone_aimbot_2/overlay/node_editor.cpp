@@ -11,6 +11,7 @@
 #include "overlay/window_controls.h"
 #include "overlay/source_choices.h"
 #include "nodes/node_graph.h"
+#include "overlay/zh_cn.h"
 #include "nodes/node_layout.h"
 #include "nodes/node_config_bridge.h"
 #include "nodes/vision_runtime.h"
@@ -496,68 +497,68 @@ const char* compactTitle(NodeKind kind)
     using K=NodeKind;
     switch(kind)
     {
-    case K::FilterNms:return "NMS";
-    case K::CaptureSource:return "Capture";
-    case K::Inference:return "Detector";
-    case K::DepthInference:return "Depth";
-    case K::DepthToMask:return "Depth mask";
-    case K::ApplyMask:return "Apply mask";
-    case K::FilterMask:return "Mask filter";
-    case K::FilterClasses:return "Class filter";
-    case K::FilterConfidence:return "Conf. filter";
-    case K::FilterCircle:return "FOV filter";
-    case K::FilterSize:return "Size filter";
-    case K::LimitDetections:return "Limit";
-    case K::RenderOverlay:return "Overlay";
-    case K::OverlayOutput:return "Overlay";
-    case K::OverlayBoxes:return "Boxes";
-    case K::OverlayFrame:return "Frame / FOV";
-    case K::OverlayMotion:return "Trails";
-    case K::OverlayIcon:return "Icon";
-    case K::OverlayDepth:return "Depth / mask";
-    case K::OverlayCorrection:return "Correction";
-    case K::DatasetOutput:return "Dataset";
-    case K::DatasetLabels:return "Labels";
-    case K::CollectDataset:return "Dataset";
-    case K::ScreenshotOutput:return "Save image";
-    case K::TargetNearest:return "Nearest";
-    case K::TargetTracker:return "Tracker";
-    case K::ChooseTarget:return "Nearest";
-    case K::TrackDetections:return "Track";
-    case K::TargetPosition:case K::MotionPosition:return "Position";
-    case K::TargetSize:return "Size";
-    case K::TargetClass:return "Class";
-    case K::TargetAnchor:return "Aim offsets";
-    case K::BoxPoint:return "Box point";
-    case K::BoxContainsPoint:return "In box?";
-    case K::MotionEstimate:return "Motion filter";
-    case K::MotionVelocity:return "Velocity";
-    case K::MotionDamping:return "Damping";
-    case K::MotionReady:return "Ready";
-    case K::PredictionTime:return "Lead time";
-    case K::ProjectPoint:return "Project";
-    case K::FutureTrail:return "Trail";
-    case K::MouseProfile:return "Calibration";
-    case K::SharedCalibration:return "Calibration";
-    case K::CalibrationScale:return "Pixels / count";
-    case K::PointDelta:return "Delta";
-    case K::PixelsToCounts:return "To counts";
-    case K::ApplyMouseSpeed:return "Apply speed";
-    case K::CameraCompensation:return "Cam. comp.";
-    case K::NormalizeFps:return "FPS scale";
-    case K::SpeedCurve:return "Speed";
-    case K::WindMotion:return "Wind";
-    case K::AutoAimEnabled:return "Auto aim";
-    case K::AutoShootEnabled:return "Shoot on";
-    case K::RecoilEnabled:return "Recoil on";
-    case K::AimOutput:return "Mouse out";
-    case K::RecoilOutput:return "Recoil";
-    case K::GetMonitors:return "Monitors";
-    case K::MonitorAt:return "Monitor";
-    case K::PrimaryMonitor:return "Primary";
-    case K::Center:return "Center";
+    case K::FilterNms:return "非极大值抑制";
+    case K::CaptureSource:return "采集";
+    case K::Inference:return "目标检测";
+    case K::DepthInference:return "深度";
+    case K::DepthToMask:return "深度遮罩";
+    case K::ApplyMask:return "应用遮罩";
+    case K::FilterMask:return "遮罩筛选";
+    case K::FilterClasses:return "类别筛选";
+    case K::FilterConfidence:return "置信度筛选";
+    case K::FilterCircle:return "视野筛选";
+    case K::FilterSize:return "尺寸筛选";
+    case K::LimitDetections:return "限制";
+    case K::RenderOverlay:return "悬浮层";
+    case K::OverlayOutput:return "悬浮层";
+    case K::OverlayBoxes:return "检测框";
+    case K::OverlayFrame:return "画面与视野";
+    case K::OverlayMotion:return "轨迹";
+    case K::OverlayIcon:return "图标";
+    case K::OverlayDepth:return "深度与遮罩";
+    case K::OverlayCorrection:return "校正";
+    case K::DatasetOutput:return "数据集";
+    case K::DatasetLabels:return "标签";
+    case K::CollectDataset:return "数据集";
+    case K::ScreenshotOutput:return "保存图片";
+    case K::TargetNearest:return "最近目标";
+    case K::TargetTracker:return "跟踪器";
+    case K::ChooseTarget:return "最近目标";
+    case K::TrackDetections:return "跟踪";
+    case K::TargetPosition:case K::MotionPosition:return "位置";
+    case K::TargetSize:return "尺寸";
+    case K::TargetClass:return "类别";
+    case K::TargetAnchor:return "瞄准偏移";
+    case K::BoxPoint:return "框内点";
+    case K::BoxContainsPoint:return "是否在框内";
+    case K::MotionEstimate:return "运动滤波";
+    case K::MotionVelocity:return "速度";
+    case K::MotionDamping:return "阻尼";
+    case K::MotionReady:return "就绪";
+    case K::PredictionTime:return "提前量";
+    case K::ProjectPoint:return "投影";
+    case K::FutureTrail:return "轨迹";
+    case K::MouseProfile:return "标定";
+    case K::SharedCalibration:return "标定";
+    case K::CalibrationScale:return "像素/计数";
+    case K::PointDelta:return "差值";
+    case K::PixelsToCounts:return "转为计数";
+    case K::ApplyMouseSpeed:return "应用速度";
+    case K::CameraCompensation:return "镜头补偿";
+    case K::NormalizeFps:return "帧率缩放";
+    case K::SpeedCurve:return "速度";
+    case K::WindMotion:return "风力";
+    case K::AutoAimEnabled:return "自动瞄准";
+    case K::AutoShootEnabled:return "射击开关";
+    case K::RecoilEnabled:return "压枪开关";
+    case K::AimOutput:return "鼠标输出";
+    case K::RecoilOutput:return "后坐力";
+    case K::GetMonitors:return "显示器列表";
+    case K::MonitorAt:return "显示器";
+    case K::PrimaryMonitor:return "主显示器";
+    case K::Center:return "中心";
     case K::CaptureFps:return "FPS";
-    default:return definition(kind).title;
+    default:return ZhCN::node(kind).title;
     }
 }
 const OverviewCaption& overviewCaption(NodeDisplay& display,const Node& node,float zoom,ImFont* font,float baseSize)
@@ -596,8 +597,10 @@ const OverviewCaption& overviewCaption(NodeDisplay& display,const Node& node,flo
         // A manually collapsed card can be only 14 screen pixels high. Keep
         // its label legible and clipped; hovering still shows the full name.
         const std::string full=caption.text;
-        for(std::size_t length=full.size();length>0;--length)
+        for(std::size_t length=full.size();length>0;)
         {
+            --length;
+            while(length && (static_cast<unsigned char>(full[length]) & 0xc0) == 0x80) --length;
             caption.text=full.substr(0,length)+"..";caption.extent=measure();
             if(caption.extent.x<=caption.available.x+0.1f&&caption.extent.y<=caption.available.y+0.1f)break;
         }
@@ -625,7 +628,7 @@ const OverviewCaption& groupOverviewCaption(GroupCaption& cached,const Group& gr
     caption.fontSize=std::clamp(std::round(baseSize*1.8f*std::sqrt(scale)),12.0f,24.0f);
     caption.wrapWidth=std::max(48.0f,group.width*scale-8);
     caption.available=ImVec2(caption.wrapWidth,2*caption.fontSize);
-    std::string full=group.title.empty()?"Group":group.title;for(auto& letter:full)if(letter>='a'&&letter<='z')letter+='A'-'a';
+    std::string full=group.title.empty()?"分组":ZhCN::group(group.title.c_str());for(auto& letter:full)if(letter>='a'&&letter<='z')letter+='A'-'a';
     caption.text=full;
     const auto measure=[&](){return font->CalcTextSizeA(caption.fontSize,std::numeric_limits<float>::max(),caption.wrapWidth,caption.text.c_str());};
     auto extent=measure();std::size_t length=full.size();
@@ -679,7 +682,7 @@ bool looseReroute(const Graph& graph,const Node& node)
         if(link.fromNode==node.id)
         {
             const auto* target=findNode(graph,link.toNode);
-            if(!target||link.toPort<0||static_cast<std::size_t>(link.toPort)>=definition(target->kind).inputs.size()||definition(target->kind).inputs[link.toPort].type!=ValueType::Any)return false;
+            if(!target||link.toPort<0||static_cast<std::size_t>(link.toPort)>=ZhCN::node(target->kind).inputs.size()||ZhCN::node(target->kind).inputs[link.toPort].type!=ValueType::Any)return false;
         }
     }
     return true;
@@ -687,15 +690,15 @@ bool looseReroute(const Graph& graph,const Node& node)
 ValueType connectionType(const Graph& graph,const Link& link)
 {
     const auto* source=findNode(graph,link.fromNode);const auto* target=findNode(graph,link.toNode);
-    if(source&&target&&looseReroute(graph,*source)&&!looseReroute(graph,*target)&&definition(target->kind).inputs[link.toPort].type!=ValueType::Any)return definition(target->kind).inputs[link.toPort].type;
-    return source?definition(source->kind).outputs[link.fromPort].type:ValueType::Float;
+    if(source&&target&&looseReroute(graph,*source)&&!looseReroute(graph,*target)&&ZhCN::node(target->kind).inputs[link.toPort].type!=ValueType::Any)return ZhCN::node(target->kind).inputs[link.toPort].type;
+    return source?ZhCN::node(source->kind).outputs[link.fromPort].type:ValueType::Float;
 }
 void adaptLooseReroutes(Graph& graph,const Link& link)
 {
     auto* source=findNode(graph,link.fromNode);auto* target=findNode(graph,link.toNode);
     if(!source||!target||source==target||link.fromPort<0||link.toPort<0||
-        static_cast<std::size_t>(link.fromPort)>=definition(source->kind).outputs.size()||
-        static_cast<std::size_t>(link.toPort)>=definition(target->kind).inputs.size())return;
+        static_cast<std::size_t>(link.fromPort)>=ZhCN::node(source->kind).outputs.size()||
+        static_cast<std::size_t>(link.toPort)>=ZhCN::node(target->kind).inputs.size())return;
     const auto type=connectionType(graph,link);
     if(looseReroute(graph,*source))source->kind=rerouteKind(type);
     if(looseReroute(graph,*target))target->kind=rerouteKind(type);
@@ -1055,7 +1058,7 @@ void deleteSelection(Graph& graph, int tab)
 void groupSelection(Graph& graph, int tab)
 {
     if (editor.selection[tab].empty()) return;
-    if (graph.groups.size()>=MaxGroups) {editor.message="Group limit reached (32).";editor.error=true;return;}
+    if (graph.groups.size()>=MaxGroups) {editor.message="分组已达上限（32）。";editor.error=true;return;}
     float left=1e9f,top=1e9f,right=-1e9f,bottom=-1e9f;
     for (const auto& node:graph.nodes) if (isSelected(tab,node.id))
     {left=std::min(left,node.x);top=std::min(top,node.y);right=std::max(right,node.x+cardWidth(node));bottom=std::max(bottom,node.y+cardHeight(node));}
@@ -1066,7 +1069,7 @@ void groupSelection(Graph& graph, int tab)
     for (auto& group:graph.groups)
         group.nodes.erase(std::remove_if(group.nodes.begin(),group.nodes.end(),[tab](int n) {return isSelected(tab,n);}),group.nodes.end());
     Group group;
-    group.id=id;group.title="Group "+std::to_string(id);
+    group.id=id;group.title="分组 "+std::to_string(id);
     group.x=std::floor((left-32)/GridSize)*GridSize;group.y=std::floor((top-64)/GridSize)*GridSize;
     group.width=std::ceil((right+32-group.x)/GridSize)*GridSize;
     group.height=std::ceil((bottom+32-group.y)/GridSize)*GridSize;
@@ -1133,7 +1136,7 @@ void duplicateSelection(Graph& graph,int tab,bool recordHistory=true)
     remapNamedCopies(graph,nodes);
     const auto ties=routingTies(graph,links);
     if (graph.nodes.size()+nodes.size()>MaxNodes || graph.links.size()+links.size()>MaxLinks || graph.ties.size()+ties.size()>MaxWireTies || graph.groups.size()+groups.size()>MaxGroups)
-    {editor.message="Selection would exceed the node or link limit.";editor.error=true;return;}
+    {editor.message="所选内容将超出节点或连线数量上限。";editor.error=true;return;}
     if(recordHistory)remember();clearSelection(tab);editor.selectedGroup[tab]=0;
     std::vector<std::pair<int,int>> ids;
     for (auto node:nodes)
@@ -1292,7 +1295,7 @@ void disableSelection(Graph& graph,int tab)
 std::vector<Editor::PortFocus> nodePorts(const Graph& graph,int id,bool compatibleOnly=false)
 {
     std::vector<Editor::PortFocus> result;const auto* node=findNode(graph,id);if(!node)return result;
-    const auto& def=definition(node->kind);
+    const auto& def=ZhCN::node(node->kind);
     for(int side=0;side<2;++side)
     {
         const auto& pins=side?def.outputs:def.inputs;
@@ -1349,7 +1352,7 @@ void activatePort(Graph& graph,int tab)
     {editor.wireNode=focus.node;editor.wirePort=focus.port;editor.wireOutput=focus.output;editor.keyboardWire=true;return;}
     if(focus.node==editor.wireNode&&focus.port==editor.wirePort&&focus.output==editor.wireOutput)
     {editor.wireNode=0;editor.keyboardWire=false;return;}
-    if(focus.output==editor.wireOutput){editor.message="Choose a compatible port on the opposite side.";editor.error=true;return;}
+    if(focus.output==editor.wireOutput){editor.message="请选择另一侧的兼容端口。";editor.error=true;return;}
     const Link link=editor.wireOutput?Link{editor.wireNode,editor.wirePort,focus.node,focus.port}:Link{focus.node,focus.port,editor.wireNode,editor.wirePort};
     std::string error;if(!canConnectReroutes(graph,link,error)){editor.message=error;editor.error=true;return;}
     remember();adaptLooseReroutes(graph,link);graph.links.erase(std::remove_if(graph.links.begin(),graph.links.end(),[&](const Link& existing){return existing.toNode==link.toNode&&existing.toPort==link.toPort;}),graph.links.end());
@@ -1370,7 +1373,7 @@ bool selectionText(const Graph& graph,int tab,std::string& text,std::string& err
     const auto* selectedGroup=findGroup(graph,editor.selectedGroup[tab]);
     const auto included=[&](int id){return isSelected(tab,id)||(selectedGroup&&nodeInGroupTree(graph,*selectedGroup,id));};
     for(const auto& node:graph.nodes)if(included(node.id))selected.nodes.push_back(node);
-    if(selected.nodes.empty()){error="Select nodes to copy.";return false;}
+    if(selected.nodes.empty()){error="请选择要复制的节点。";return false;}
     for(const auto& link:graph.links)if(included(link.fromNode)&&included(link.toNode))selected.links.push_back(link);
     selected.ties=routingTies(graph,selected.links);
     for(auto group:graph.groups)
@@ -1388,7 +1391,7 @@ bool copySelection(const Graph& graph,int tab)
 {
     std::string text,error;
     if(!selectionText(graph,tab,text,error)){editor.message=error;editor.error=true;return false;}
-    ImGui::SetClipboardText(text.c_str());editor.message="Selection copied.";editor.error=false;return true;
+    ImGui::SetClipboardText(text.c_str());editor.message="已复制所选内容。";editor.error=false;return true;
 }
 void cutSelection(Graph& graph,int tab)
 {
@@ -1411,15 +1414,15 @@ bool pasteSelectionText(Graph& graph,int tab,const std::string& text,ImVec2 posi
 {
     const size_t headerLength=std::strlen(ClipboardHeader);
     if(text.size()>MaxWorkspaceBytes+headerLength||text.compare(0,headerLength,ClipboardHeader)!=0)
-    {error="The clipboard does not contain a node selection.";return false;}
+    {error="剪贴板中没有节点。";return false;}
     Workspace fragment;
     if(!deserialize(text.substr(headerLength),fragment,error))return false;
     const Graph* source=nullptr;
     for(const auto& item:fragment.graphs)if(!item.nodes.empty())
-    {if(source){error="A selection must belong to one graph.";return false;}source=&item;}
-    if(!source){error="The copied selection is empty.";return false;}
+    {if(source){error="所选节点必须属于同一工作流。";return false;}source=&item;}
+    if(!source){error="复制的内容为空。";return false;}
     if(graph.nodes.size()+source->nodes.size()>MaxNodes||graph.links.size()+source->links.size()>MaxLinks||graph.groups.size()+source->groups.size()>MaxGroups||graph.ties.size()+source->ties.size()>MaxWireTies)
-    {error="Pasting would exceed the graph limits.";return false;}
+    {error="粘贴将超出工作流容量。";return false;}
     Graph candidate=graph;
     float left=source->nodes.front().x,top=source->nodes.front().y;
     for(const auto& node:source->nodes){left=std::min(left,node.x);top=std::min(top,node.y);}
@@ -1436,7 +1439,7 @@ bool pasteSelectionText(Graph& graph,int tab,const std::string& text,ImVec2 posi
     auto copiedNodes=source->nodes;remapNamedCopies(graph,copiedNodes);
     for(auto node:copiedNodes)
     {
-        if(!kindAllowed(candidate,node.kind)){error="This selection contains an output or provider that cannot be pasted into this graph.";return false;}
+        if(!kindAllowed(candidate,node.kind)){error="所选内容包含无法粘贴到此工作流的输出或数据源。";return false;}
         const int id=nextNodeId(candidate);ids[node.id]=id;node.id=id;
         node.x=Layout::snapNodeX(node.kind,node.x+delta.x);node.y=Layout::snapNodeY(node.kind,node.y+delta.y);added.push_back(id);candidate.nodes.push_back(std::move(node));
     }
@@ -1468,7 +1471,7 @@ void pasteSelection(Graph& graph,int tab)
 {
     const char* clipboard=ImGui::GetClipboardText();std::string error;
     if(!clipboard||!pasteSelectionText(graph,tab,clipboard?clipboard:"",editor.pastePosition[tab],error))
-    {editor.message=error.empty()?"The clipboard is empty.":error;editor.error=true;}
+    {editor.message=error.empty()?"剪贴板为空。":error;editor.error=true;}
 }
 void bypassSelection(Graph& graph,int tab)
 {
@@ -1508,7 +1511,7 @@ void drawReroutePoint(ImDrawList* draw,ImVec2 center,float radius,ImU32 color,bo
 }
 ImVec2 portPoint(const Graph& graph, ImVec2 origin, const Node& node, bool output, int pin)
 {
-    const auto& def=definition(node.kind);
+    const auto& def=ZhCN::node(node.kind);
     const auto count=output?def.outputs.size():Layout::inputCount(node);
     const auto row=output?static_cast<std::size_t>(pin):Layout::inputRow(node,static_cast<std::size_t>(pin));
     const float y=reroute(node.kind)?Layout::RerouteCenterY:node.collapsed?renderHeight(graph,node)*0.5f+(static_cast<float>(row)-(static_cast<float>(count)-1)*0.5f)*12.0f:HeaderHeight+15.0f+row*PinSpacing;
@@ -1806,8 +1809,8 @@ CanvasRoutes& prepareRoutes(const Graph& graph,int index,ImVec2 origin)
         {
             const auto& link=graph.links[i];auto& route=cache.routes[i];
             const auto* from=findNode(graph,link.fromNode);const auto* to=findNode(graph,link.toNode);
-            if(!from||!to||link.fromPort<0||link.toPort<0||static_cast<std::size_t>(link.fromPort)>=definition(from->kind).outputs.size()||
-                static_cast<std::size_t>(link.toPort)>=definition(to->kind).inputs.size()){route=RoutedWire{};continue;}
+            if(!from||!to||link.fromPort<0||link.toPort<0||static_cast<std::size_t>(link.fromPort)>=ZhCN::node(from->kind).outputs.size()||
+                static_cast<std::size_t>(link.toPort)>=ZhCN::node(to->kind).inputs.size()){route=RoutedWire{};continue;}
             const auto start=reroute(from->kind)?rerouteCenter(graph,origin,*from):portPoint(graph,origin,*from,true,link.fromPort);
             const auto end=reroute(to->kind)?rerouteCenter(graph,origin,*to):portPoint(graph,origin,*to,false,link.toPort);
             if(link.ties.empty()){route=RoutedWire{};route.path=wirePath(start,end,graph.zoom,link.bend);route.bendPoint=route.path[32];}
@@ -1877,14 +1880,14 @@ void collectWireHits(const Graph& graph,const std::vector<RoutedWire>& routes,Im
 }
 bool createWireTie(Graph& graph,int tab,const std::vector<TieHit>& hits,ImVec2 position,float angle,std::string& error)
 {
-    if(hits.size()<2){error="Cross at least two wires to create a tie.";return false;}
-    if(graph.ties.size()>=MaxWireTies){error="Wire tie limit reached (64).";return false;}
+    if(hits.size()<2){error="请划过至少两条连线来创建线束。";return false;}
+    if(graph.ties.size()>=MaxWireTies){error="线束已达上限（64）。";return false;}
     Graph candidate=graph;int id=1;while(findTie(candidate,id))++id;std::vector<std::array<int,4>> added;
     for(const auto& hit:hits)
     {
         const auto found=std::find_if(candidate.links.begin(),candidate.links.end(),[&](const Link& link){return linkKey(link)==hit.link;});
-        if(found==candidate.links.end()||std::find(added.begin(),added.end(),hit.link)!=added.end()){error="A selected wire no longer exists or is repeated.";return false;}
-        if(found->ties.size()>=MaxTiesPerLink){error="A wire can pass through at most 16 ties.";return false;}
+        if(found==candidate.links.end()||std::find(added.begin(),added.end(),hit.link)!=added.end()){error="所选连线已不存在或存在重复。";return false;}
+        if(found->ties.size()>=MaxTiesPerLink){error="每条连线最多穿过 16 个线束。";return false;}
         found->ties.insert(found->ties.begin()+std::min(hit.slot,found->ties.size()),id);added.push_back(hit.link);
     }
     candidate.ties.push_back({id,snap(position.x),snap(position.y),snapAngle(angle)});
@@ -1907,7 +1910,7 @@ void queueCutAnimation(const Graph& graph,int index,const Link& link,const Route
 {
     if(route.path.size()<2)return;
     const auto* source=findNode(graph,link.fromNode);if(!source)return;
-    CutAnimation animation;animation.graph=index;animation.born=ImGui::GetTime();animation.color=pinColor(definition(source->kind).outputs[link.fromPort].type);
+    CutAnimation animation;animation.graph=index;animation.born=ImGui::GetTime();animation.color=pinColor(ZhCN::node(source->kind).outputs[link.fromPort].type);
     const float total=wireLength(route.path),at=nearestPathDistance(route.path,cut);
     const auto a=wirePosition(route.path,std::max(0.0f,at-1)),b=wirePosition(route.path,std::min(total,at+1));
     const float length=std::sqrt(distanceSquared(a,b));const ImVec2 normal=length>0.001f?ImVec2(-(b.y-a.y)/length,(b.x-a.x)/length):ImVec2(0,1);
@@ -1965,7 +1968,7 @@ void insertReroute(Graph& graph,int index,ImVec2 position,int tab,std::size_t ti
     const Link previous=graph.links[index];
     const Node* source=findNode(graph,previous.fromNode);
     if (!source) return;
-    const auto type=definition(source->kind).outputs[previous.fromPort].type;
+    const auto type=ZhCN::node(source->kind).outputs[previous.fromPort].type;
     const int id=nextNodeId(graph);
     remember();
     const auto rerouteNode=defaultNode(rerouteKind(type),id,snap(position.x)-Layout::RerouteCenterX,snap(position.y)-Layout::RerouteCenterY);
@@ -1994,7 +1997,7 @@ void insertReroute(Graph& graph,int index,ImVec2 position,int tab,std::size_t ti
 }
 void addLooseReroute(Graph& graph,int tab,ImVec2 position)
 {
-    if(graph.nodes.size()>=MaxNodes){editor.error=true;editor.message="Node limit reached (128).";return;}
+    if(graph.nodes.size()>=MaxNodes){editor.error=true;editor.message="节点已达上限（128）。";return;}
     const auto node=defaultNode(NodeKind::RerouteFloat,nextNodeId(graph),snap(position.x)-Layout::RerouteCenterX,snap(position.y)-Layout::RerouteCenterY);
     int owner=0;float area=std::numeric_limits<float>::max();
     for(const auto& group:graph.groups)
@@ -2010,29 +2013,29 @@ bool modelPathInput(NodeKind kind,const char* key)
 }
 std::string valueText(const Value* value)
 {
-    if (!value || !value->valid) return value&&!value->error.empty()?"ERROR":"";
-    if(value->type==ValueType::Points)return std::to_string(value->points?value->points->size():0)+" points";
-    if(value->type==ValueType::Drawing)return std::to_string(value->drawing?value->drawing->commands.size():0)+" primitives";
-    if(value->type==ValueType::DrawingStyle)return "Drawing style";
-    if(value->preview)return std::string(typeName(value->preview->sourceType))+(value->preview->width>0?"  "+std::to_string(value->preview->sourceWidth)+" x "+std::to_string(value->preview->sourceHeight):"");
-    if (value->type == ValueType::Boolean) return value->boolean ? "TRUE" : "FALSE";
+    if (!value || !value->valid) return value&&!value->error.empty()?"错误":"";
+    if(value->type==ValueType::Points)return std::to_string(value->points?value->points->size():0)+" 个点";
+    if(value->type==ValueType::Drawing)return std::to_string(value->drawing?value->drawing->commands.size():0)+" 个图元";
+    if(value->type==ValueType::DrawingStyle)return "绘图样式";
+    if(value->preview)return std::string(ZhCN::text(typeName(value->preview->sourceType)))+(value->preview->width>0?"  "+std::to_string(value->preview->sourceWidth)+" x "+std::to_string(value->preview->sourceHeight):"");
+    if (value->type == ValueType::Boolean) return value->boolean ? "真" : "假";
     if (value->type == ValueType::Integer) return std::to_string(value->integer);
     if(value->type==ValueType::String)
     {if(value->text.empty())return "\"\"";std::size_t end=std::min<std::size_t>(160,value->text.size());while(end&&end<value->text.size()&&(static_cast<unsigned char>(value->text[end])&0xc0)==0x80)--end;return value->text.substr(0,end);}
-    if(value->type==ValueType::Monitors)return value->monitors?std::to_string(value->monitors->size())+" monitors":"";
+    if(value->type==ValueType::Monitors)return value->monitors?std::to_string(value->monitors->size())+" 台显示器":"";
     if(value->type==ValueType::Monitor)return value->monitor?value->monitor->name+"  "+std::to_string(value->monitor->width)+" x "+std::to_string(value->monitor->height):"";
-    if(value->type==ValueType::OverlayStyle)return value->settings?"STYLE":"";
-    if(value->type==ValueType::LabelOptions)return value->settings?"LABEL OPTIONS":"";
+    if(value->type==ValueType::OverlayStyle)return value->settings?"样式":"";
+    if(value->type==ValueType::LabelOptions)return value->settings?"标签选项":"";
     if (value->type == ValueType::Detections)
     {
-        if (!value->detections) return "NO FRAME";
-        return std::to_string(value->detections->objects.size()) + " detections";
+        if (!value->detections) return "无画面";
+        return std::to_string(value->detections->objects.size()) + " 个检测结果";
     }
     if (value->type == ValueType::Target)
     {
-        if (!value->target.valid) return "NO TARGET";
+        if (!value->target.valid) return "无目标";
         char text[72];
-        std::snprintf(text, sizeof(text), "%s  %.0f, %.0f", value->target.observed ? "OBSERVED" : "TRACKED", value->target.point.x, value->target.point.y);
+        std::snprintf(text, sizeof(text), "%s  %.0f, %.0f", value->target.observed ? "已观测" : "跟踪中", value->target.point.x, value->target.point.y);
         return text;
     }
     if (value->type == ValueType::Movement)
@@ -2040,19 +2043,19 @@ std::string valueText(const Value* value)
         int dx = 0, dy = 0;
         for (const auto& step : value->movement.steps) { dx += step.dx; dy += step.dy; }
         char text[72];
-        std::snprintf(text, sizeof(text), "%d, %d  |  %zu steps", dx, dy, value->movement.steps.size());
+        std::snprintf(text, sizeof(text), "%d, %d / %zu 步", dx, dy, value->movement.steps.size());
         return text;
     }
     if(value->type==ValueType::Frame||value->type==ValueType::Depth)
     {
-        if(!value->frame)return "NO FRAME";
+        if(!value->frame)return "无画面";
         return std::to_string(value->frame->width)+" x "+std::to_string(value->frame->height)+(value->frame->gpu?" GPU":" CPU");
     }
     if(value->type==ValueType::Motion)
-    {char text[96];std::snprintf(text,sizeof(text),"%.1f, %.1f px/s%s",value->motion.velocity.x,value->motion.velocity.y,value->motion.ready?"":" | WARMUP");return text;}
-    if(value->type==ValueType::Calibration)return value->calibration?value->calibration->profileName:"NO CALIBRATION";
+    {char text[96];std::snprintf(text,sizeof(text),"%.1f, %.1f px/s%s",value->motion.velocity.x,value->motion.velocity.y,value->motion.ready?"":" / 预热中");return text;}
+    if(value->type==ValueType::Calibration)return value->calibration?value->calibration->profileName:"未标定";
     if(value->type==ValueType::Mask)
-        return value->mask?std::to_string(value->mask->width)+" x "+std::to_string(value->mask->height)+" MASK":"NO MASK";
+        return value->mask?std::to_string(value->mask->width)+" x "+std::to_string(value->mask->height)+" 遮罩":"无遮罩";
     char text[72];
     if (value->type == ValueType::Point) std::snprintf(text, sizeof(text), "%.1f, %.1f", value->point.x, value->point.y);
     else std::snprintf(text, sizeof(text), "%.3f", value->number);
@@ -2060,7 +2063,7 @@ std::string valueText(const Value* value)
 }
 const InputDefaultDisplay& inputDefault(NodeDisplay& display,const Node& node,std::size_t pin,std::uint64_t connectedInputs=0)
 {
-    const auto& def=definition(node.kind);
+    const auto& def=ZhCN::node(node.kind);
     if(display.defaultKind!=node.kind||display.defaults.size()!=def.inputs.size())
     {
         display.defaultKind=node.kind;display.defaults.clear();display.defaults.resize(def.inputs.size());
@@ -2089,12 +2092,12 @@ const InputDefaultDisplay& inputDefault(NodeDisplay& display,const Node& node,st
     else if(const auto found=node.inputTexts.find(static_cast<int>(pin));found!=node.inputTexts.end())
     {kind=InputDefaultKind::Text;source=found->second;}
     else if(node.kind==NodeKind::CaptureSource&&pin==0)
-    {kind=InputDefaultKind::Local;source="Source settings";}
+    {kind=InputDefaultKind::Local;source="来源设置";}
     else if((node.kind==NodeKind::FilterCircle&&pin==1)||(node.kind==NodeKind::SpeedCurve&&pin==1)||((node.kind==NodeKind::ScopeCheck||node.kind==NodeKind::BoxContainsPoint)&&pin==2))kind=InputDefaultKind::Center;
     else if(node.kind==NodeKind::RecoilOutput&&pin==2)
-    {kind=InputDefaultKind::Local;source="1 px / count";}
+    {kind=InputDefaultKind::Local;source="每计数 1 像素";}
     else if(node.kind==NodeKind::PointDelta&&pin==1&&parameter(node,"implicit_center")!=0)kind=InputDefaultKind::Center;
-    else if(node.kind==NodeKind::RenderDrawing&&pin==2){kind=InputDefaultKind::Local;source="Capture dimensions";}
+    else if(node.kind==NodeKind::RenderDrawing&&pin==2){kind=InputDefaultKind::Local;source="采集尺寸";}
     else if(((node.kind>=NodeKind::DrawPoint&&node.kind<=NodeKind::DrawTextPrimitive)&&(pin==0||pin==def.dataInputs-1))||
         node.kind==NodeKind::DrawingStyle||node.kind==NodeKind::MergeDrawings||node.kind==NodeKind::MergePoints||(node.kind==NodeKind::AppendPoint&&pin==0))kind=InputDefaultKind::Empty;
     else if(node.kind==NodeKind::MouseDelta&&pin==2)
@@ -2103,7 +2106,7 @@ const InputDefaultDisplay& inputDefault(NodeDisplay& display,const Node& node,st
         for(std::size_t i=0;i<def.inputs.size();++i)
             if(def.inputs[i].defaultParameter&&std::strcmp(def.inputs[i].defaultParameter,"legacy_center")==0)
                 wired=(connectedInputs&(std::uint64_t{1}<<i))!=0;
-        if(wired){kind=InputDefaultKind::Local;source="Center setting";}
+        if(wired){kind=InputDefaultKind::Local;source="中心设置";}
         else if(parameter(node,"legacy_center")!=0)kind=InputDefaultKind::Center;
     }
     else if(((node.kind==NodeKind::CollectDataset||node.kind==NodeKind::RenderOverlay||node.kind==NodeKind::DatasetOutput)&&pin>=2&&pin<def.dataInputs)||
@@ -2121,7 +2124,7 @@ const InputDefaultDisplay& inputDefault(NodeDisplay& display,const Node& node,st
     cached.limit=-1;cached.naturalWidth=-1;cached.text.clear();cached.fullText.clear();
     switch(kind)
     {
-    case InputDefaultKind::Boolean:cached.text=number!=0?"true":"false";break;
+    case InputDefaultKind::Boolean:cached.text=number!=0?"真":"假";break;
     case InputDefaultKind::Number:
     {
         char text[64],full[64];std::snprintf(text,sizeof(text),input.type==ValueType::Integer?"%.0f":"%.6g",number);
@@ -2141,15 +2144,19 @@ const InputDefaultDisplay& inputDefault(NodeDisplay& display,const Node& node,st
         cached.fullText='"'+cached.text+'"';
         if(modelPathInput(node.kind,input.defaultParameter))
         {
-            if(source.empty())cached.text="Select model...";
+            if(source.empty())cached.text="选择模型…";
             else try{const auto name=std::filesystem::u8path(source).filename().u8string();if(!name.empty())cached.text=name;}catch(const std::exception&){}
         }
+        else if(cached.textParameter && (std::strcmp(cached.textParameter->key,"capture_method")==0 ||
+                std::strcmp(cached.textParameter->key,"capture_target")==0 ||
+                std::strcmp(cached.textParameter->key,"game_overlay_icon_anchor")==0))
+            cached.text=ZhCN::text(cached.source.c_str());
         else if(cached.text.empty())cached.text="\"\"";
         break;
-    case InputDefaultKind::Center:cached.text="Center";cached.fullText="Capture center";break;
-    case InputDefaultKind::Local:cached.text="Local";cached.fullText=cached.source;break;
-    case InputDefaultKind::Empty:cached.text="None";cached.fullText="Optional: no data";break;
-    default:cached.text="-";cached.fullText="Required input; no default";break;
+    case InputDefaultKind::Center:cached.text="中心";cached.fullText="采集中心";break;
+    case InputDefaultKind::Local:cached.text="本地";cached.fullText=cached.source;break;
+    case InputDefaultKind::Empty:cached.text="无";cached.fullText="可选，暂无数据";break;
+    default:cached.text="-";cached.fullText="必填输入，无默认值";break;
     }
     if(cached.fullText.empty())cached.fullText=cached.text;
     return cached;
@@ -2176,26 +2183,26 @@ const InputDefaultDisplay& fitInputDefault(NodeDisplay& display,const Node& node
 }
 void inputDefaultTooltip(const Pin& pin,const InputDefaultDisplay& value,bool editable=false)
 {
-    ImGui::BeginTooltip();ImGui::Text("Input %s : %s",pin.name,typeName(pin.type));
+    ImGui::BeginTooltip();ImGui::Text("输入 %s：%s",pin.name,ZhCN::text(typeName(pin.type)));
     ImGui::PushTextWrapPos(420);
     if(value.kind==InputDefaultKind::Required||value.kind==InputDefaultKind::Empty)ImGui::TextDisabled("%s",value.fullText.c_str());
-    else ImGui::Text("Default: %s",value.fullText.c_str());
-    if(value.kind!=InputDefaultKind::Required)ImGui::TextDisabled("Used when this input is not connected.");
-    if(editable)ImGui::TextUnformatted(pin.type==ValueType::Boolean?"Click the value to toggle.":value.parameter&&value.parameter->choices?"Click the value to choose an option.":pin.type==ValueType::String?"Click the value to edit text or choose an option.":"Drag the value, or Ctrl+click to type a precise value.");
+    else ImGui::Text("默认值：%s",value.fullText.c_str());
+    if(value.kind!=InputDefaultKind::Required)ImGui::TextDisabled("未接线时使用此值。");
+    if(editable)ImGui::TextUnformatted(pin.type==ValueType::Boolean?"点击数值切换。":value.parameter&&value.parameter->choices?"点击数值选择选项。":pin.type==ValueType::String?"点击数值编辑文字或选择选项。":"拖动调整，或按住 Ctrl 点击输入精确值。");
     if(editable&&(pin.type==ValueType::Integer||pin.type==ValueType::Float)&&!(value.parameter&&value.parameter->choices)&&
         !(pin.defaultParameter&&!std::strcmp(pin.defaultParameter,"virtual_key")))
-        ImGui::TextUnformatted("At 100% zoom or closer, click to enable the wheel. Shift: finer Float steps. Ctrl: faster. Moving away disables it.");
-    ImGui::TextUnformatted("Drag the socket to connect. Alt+click it to disconnect.");
+        ImGui::TextUnformatted("缩放至 100% 或以上时，点击后可用滚轮调整。Shift 微调浮点数，Ctrl 加速，移开鼠标后停止。");
+    ImGui::TextUnformatted("拖动端口连线，按住 Alt 点击断开。");
     ImGui::PopTextWrapPos();ImGui::EndTooltip();
 }
 void dataTooltip(const Value& value)
 {
-    if(!value.error.empty()){ImGui::SetTooltip("%s",value.error.c_str());return;}
+    if(!value.error.empty()){ImGui::SetTooltip("%s",ZhCN::text(value.error.c_str()));return;}
     if(!value.valid)return;
     if(value.type==ValueType::String){ImGui::BeginTooltip();ImGui::PushTextWrapPos(460);ImGui::TextUnformatted(value.text.c_str());ImGui::PopTextWrapPos();ImGui::EndTooltip();return;}
     if(value.type==ValueType::Monitor||value.type==ValueType::Monitors)
     {
-        ImGui::BeginTooltip();const auto show=[](const MonitorInfo& m){ImGui::Text("%s%s",m.name.c_str(),m.primary?" (primary)":"");ImGui::Text("Index %d | %d x %d | %d, %d",m.index,m.width,m.height,m.x,m.y);};
+        ImGui::BeginTooltip();const auto show=[](const MonitorInfo& m){ImGui::Text("%s%s",m.name.c_str(),m.primary?"（主显示器）":"");ImGui::Text("索引 %d / %d x %d / %d, %d",m.index,m.width,m.height,m.x,m.y);};
         if(value.monitor)show(*value.monitor);if(value.monitors)for(std::size_t i=0;i<std::min<std::size_t>(16,value.monitors->size());++i){if(i)ImGui::Separator();show((*value.monitors)[i]);}
         ImGui::EndTooltip();return;
     }
@@ -2203,48 +2210,48 @@ void dataTooltip(const Value& value)
     {
         const auto& target=value.target;
         ImGui::BeginTooltip();
-        if(!target.valid)ImGui::TextUnformatted("No target");
+        if(!target.valid)ImGui::TextUnformatted("无目标");
         else
         {
-            ImGui::Text("Class %d  |  Confidence %.1f%%",target.classId,target.confidence*100);
-            ImGui::Text("Track %d  |  %s",target.trackId,target.observed?"Observed":"Predicted");
-            ImGui::Text("Box %.0f, %.0f  |  %.0f x %.0f",target.x,target.y,target.width,target.height);
-            ImGui::Text("Point %.2f, %.2f",target.point.x,target.point.y);
-            ImGui::Text("Velocity %.1f, %.1f px/s",target.velocityX,target.velocityY);
-            ImGui::Text("Missed %d frames  |  Age %.1f ms",target.missedFrames,target.ageSeconds*1000);
+            ImGui::Text("类别 %d / 置信度 %.1f%%",target.classId,target.confidence*100);
+            ImGui::Text("跟踪 ID %d / %s",target.trackId,target.observed?"已观测":"预测");
+            ImGui::Text("检测框 %.0f, %.0f / %.0f x %.0f",target.x,target.y,target.width,target.height);
+            ImGui::Text("点 %.2f, %.2f",target.point.x,target.point.y);
+            ImGui::Text("速度 %.1f, %.1f 像素/秒",target.velocityX,target.velocityY);
+            ImGui::Text("丢失 %d 帧 / 存续 %.1f 毫秒",target.missedFrames,target.ageSeconds*1000);
         }
         ImGui::EndTooltip();
     }
     else if(value.type==ValueType::Motion)
     {
-        ImGui::BeginTooltip();ImGui::Text("Position %.2f, %.2f",value.motion.position.x,value.motion.position.y);
-        ImGui::Text("Velocity %.2f, %.2f px/s",value.motion.velocity.x,value.motion.velocity.y);
-        ImGui::Text("Damping %.3f | %s",value.motion.damping,value.motion.ready?"Ready":"Warming up");ImGui::EndTooltip();
+        ImGui::BeginTooltip();ImGui::Text("位置 %.2f, %.2f",value.motion.position.x,value.motion.position.y);
+        ImGui::Text("速度 %.2f, %.2f 像素/秒",value.motion.velocity.x,value.motion.velocity.y);
+        ImGui::Text("阻尼 %.3f / %s",value.motion.damping,value.motion.ready?"就绪":"预热中");ImGui::EndTooltip();
     }
     else if(value.type==ValueType::Calibration&&value.calibration)
     {
         const auto& c=*value.calibration;ImGui::BeginTooltip();ImGui::TextUnformatted(c.profileName.c_str());
-        ImGui::Text("Pixels per count: %.8g, %.8g",c.pixelsPerCount.x,c.pixelsPerCount.y);
-        ImGui::TextUnformatted(c.aimEnabled?"Aim conversion enabled":"Aim conversion disabled by a zero calibration axis");ImGui::EndTooltip();
+        ImGui::Text("每计数像素数：%.8g, %.8g",c.pixelsPerCount.x,c.pixelsPerCount.y);
+        ImGui::TextUnformatted(c.aimEnabled?"已启用瞄准换算":"标定轴为零，已禁用瞄准换算");ImGui::EndTooltip();
     }
     else if(value.type==ValueType::Detections&&value.detections)
     {
         ImGui::BeginTooltip();
-        ImGui::Text("%zu detections",value.detections->objects.size());
+        ImGui::Text("%zu 个检测结果",value.detections->objects.size());
         const size_t shown=std::min<size_t>(8,value.detections->objects.size());
         for(size_t i=0;i<shown;++i)
         {
             const auto& detection=value.detections->objects[i];
-            ImGui::Text("Class %d  |  %.1f%%  |  %.0f x %.0f",detection.classId,detection.confidence*100,detection.width,detection.height);
+            ImGui::Text("类别 %d / %.1f%% / %.0f x %.0f",detection.classId,detection.confidence*100,detection.width,detection.height);
         }
-        if(shown<value.detections->objects.size())ImGui::TextDisabled("%zu more",value.detections->objects.size()-shown);
+        if(shown<value.detections->objects.size())ImGui::TextDisabled("另有 %zu 项",value.detections->objects.size()-shown);
         ImGui::EndTooltip();
     }
     else if((value.type==ValueType::Frame||value.type==ValueType::Depth)&&value.frame)
-        ImGui::SetTooltip("%d x %d  |  %s  |  Frame %lld",value.frame->width,value.frame->height,
+        ImGui::SetTooltip("%d x %d / %s / 第 %lld 帧",value.frame->width,value.frame->height,
             value.frame->gpu?"GPU":"CPU",static_cast<long long>(value.frame->version));
     else if(value.type==ValueType::Mask&&value.mask)
-        ImGui::SetTooltip("%d x %d  |  Mask frame %lld",value.mask->width,value.mask->height,static_cast<long long>(value.mask->version));
+        ImGui::SetTooltip("%d x %d / 遮罩帧 %lld",value.mask->width,value.mask->height,static_cast<long long>(value.mask->version));
 }
 const NodeValue* nodeSample(int graph,int id,bool fresh)
 {
@@ -2334,11 +2341,11 @@ float updateNodeDisplay(NodeDisplay& display,const Node& node,const NodeValue* s
     {
         display.text=valueText(value);
         if(!available&&!error.empty()&&(node.kind==NodeKind::Inference||node.kind==NodeKind::DepthInference))
-            display.text=error.substr(0,error.find_first_of("\r\n"));
+            display.text=ZhCN::text(error.substr(0,error.find_first_of("\r\n")).c_str());
         if(node.kind==NodeKind::Number){Value number;number.type=ValueType::Number;number.number=node.value;display.text=valueText(&number);}
         if(node.kind==NodeKind::Integer){Value value;value.type=ValueType::Integer;value.integer=static_cast<std::int32_t>(node.value);display.text=valueText(&value);}
-        if(node.kind==NodeKind::Boolean)display.text=node.value!=0?"TRUE":"FALSE";
-        if(node.disabled)display.text="DISABLED";
+        if(node.kind==NodeKind::Boolean)display.text=node.value!=0?"真":"假";
+        if(node.disabled)display.text="已禁用";
         display.kind=node.kind;display.disabled=node.disabled;display.available=available;display.error=error;display.constant=node.value;
         display.textSequence=sequence;display.textAt=now;++display.formats;
     }
@@ -2370,7 +2377,8 @@ SignalEvent wireSignal(const NodeValue* source,const NodeValue* target,int pin,s
 bool matches(const Definition& def)
 {
     if (!editor.search[0]) return true;
-    std::string text = std::string(def.title) + " " + compactTitle(def.kind) + " " + def.category + " " + def.description;
+    const auto& original = NodeGraph::definition(def.kind);
+    std::string text = std::string(original.title) + " " + original.category + " " + original.description + " " + def.title + " " + compactTitle(def.kind) + " " + def.category + " " + def.description;
     std::string query = editor.search;
     for (auto& c : text) if (c >= 'A' && c <= 'Z') c += 'a'-'A';
     for (auto& c : query) if (c >= 'A' && c <= 'Z') c += 'a'-'A';
@@ -2381,10 +2389,10 @@ bool catalogConnection(const Graph& graph,const Node& node,Link& connection)
     if(!editor.catalogWireNode)return true;
     const auto* anchor=findNode(graph,editor.catalogWireNode);
     if(!anchor)return false;
-    const auto& anchorPins=editor.catalogWireOutput?definition(anchor->kind).outputs:definition(anchor->kind).inputs;
+    const auto& anchorPins=editor.catalogWireOutput?ZhCN::node(anchor->kind).outputs:definition(anchor->kind).inputs;
     if(editor.catalogWirePort<0||static_cast<size_t>(editor.catalogWirePort)>=anchorPins.size())return false;
     const auto type=anchorPins[editor.catalogWirePort].type;
-    const auto& candidates=editor.catalogWireOutput?definition(node.kind).inputs:definition(node.kind).outputs;
+    const auto& candidates=editor.catalogWireOutput?ZhCN::node(node.kind).inputs:definition(node.kind).outputs;
     Graph draft=graph;draft.nodes.push_back(node);
     for(size_t port=0;port<candidates.size();++port)if(looseReroute(graph,*anchor)||looseReroute(draft,node)||
         (editor.catalogWireOutput?canConnectTypes(type,candidates[port].type):canConnectTypes(candidates[port].type,type)))
@@ -2397,14 +2405,14 @@ bool catalogConnection(const Graph& graph,const Node& node,Link& connection)
 }
 bool addCatalogNode(Graph& graph,int index,NodeKind kind,std::string& error)
 {
-    if(graph.nodes.size()>=MaxNodes){error="Node limit reached (128).";return false;}
-    if(!kindAllowed(graph,kind)){error="This node cannot be added to the current graph.";return false;}
+    if(graph.nodes.size()>=MaxNodes){error="节点已达上限（128）。";return false;}
+    if(!kindAllowed(graph,kind)){error="无法在当前工作流添加该节点。";return false;}
     Node node=defaultNode(kind,nextNodeId(graph),snap(editor.catalogPosition.x)-(reroute(kind)?Layout::RerouteCenterX:0),
         snap(editor.catalogPosition.y)-(reroute(kind)?Layout::RerouteCenterY:0));
     if(variableSet(kind)){std::vector<Node> named{node};remapNamedCopies(graph,named);node=std::move(named[0]);}
     if(kind==NodeKind::Boolean)node.value=1;
     Link connection;
-    if(!catalogConnection(graph,node,connection)){error="No compatible port is available.";return false;}
+    if(!catalogConnection(graph,node,connection)){error="没有兼容端口。";return false;}
     Graph candidate=graph;candidate.nodes.push_back(node);
     if(editor.catalogWireNode)
     {
@@ -2420,64 +2428,64 @@ bool addCatalogNode(Graph& graph,int index,NodeKind kind,std::string& error)
 struct CatalogPath {const char* group;const char* subgroup;};
 CatalogPath catalogPath(const Definition& def)
 {
-    if(variableGet(def.kind)||variableSet(def.kind))return {"Get / Set",typeName(def.outputs[0].type)};
-    if(def.kind>=NodeKind::SelectBoolean&&def.kind<=NodeKind::SelectMonitors)return {"Values","Selection"};
-    if(!std::strcmp(def.category,"Monitors"))return {"System","Monitors"};
+    if(variableGet(def.kind)||variableSet(def.kind))return {"读取与写入",ZhCN::text(typeName(def.outputs[0].type))};
+    if(def.kind>=NodeKind::SelectBoolean&&def.kind<=NodeKind::SelectMonitors)return {"数值","选择"};
+    if(!std::strcmp(def.category,"显示器"))return {"系统","显示器列表"};
     using K=NodeKind;
     switch(def.kind)
     {
-    case K::AimHeld:case K::ShootHeld:case K::ZoomHeld:return {"Inputs","Control buttons"};
-    case K::KeyHeld:case K::KeyPressed:case K::KeyReleased:return {"Inputs","Keyboard"};
-    case K::Center:case K::CaptureFps:case K::Detections:case K::ControlActive:return {"Inputs","Runtime data"};
-    case K::Boolean:case K::Number:case K::Integer:case K::String:return {"Values",nullptr};
-    case K::ToFloat:case K::ToInteger:case K::IntegerToString:case K::FloatToString:return {"Math","Conversion"};
-    case K::IntegerAdd:case K::IntegerSubtract:case K::IntegerMultiply:case K::IntegerDivide:case K::IntegerClamp:return {"Math","Integers"};
-    case K::Greater:case K::Less:return {"Logic","Comparisons"};
-    case K::Pulse:case K::Toggle:return {"Logic","Timing and state"};
-    case K::ChooseTarget:case K::TrackDetections:return {"Targets","Selection"};
-    case K::Target:case K::TargetNearest:case K::TargetTracker:case K::AimPoint:case K::ScopeCheck:case K::Prediction:return {"Compatibility","Combined nodes"};
-    case K::TargetValid:case K::TargetObserved:return {"Targets","Conditions"};
-    case K::TargetDistance:return {"Targets","Properties"};
-    case K::CameraCompensation:return {"Motion","Prediction"};
-    case K::MotionEstimate:case K::MotionPosition:case K::MotionVelocity:case K::MotionDamping:case K::MotionReady:case K::PredictionTime:case K::ProjectPoint:case K::FutureTrail:return {"Motion","Estimation and projection"};
-    case K::TargetAnchor:return {"Targets","Properties"};
-    case K::BoxPoint:case K::BoxContainsPoint:return {"Points","Bounding boxes"};
-    case K::NormalizeFps:return {"Motion","Mouse conversion"};
-    case K::MouseDelta:case K::MouseCalibration:return {"Compatibility","Combined nodes"};
-    case K::MouseProfile:case K::SharedCalibration:case K::CalibrationScale:case K::PixelsToCounts:case K::ApplyMouseSpeed:return {"Motion","Mouse conversion"};
-    case K::PointDelta:return {"Points","Transforms"};
-    case K::SharedMouseDelta:case K::SharedRecoilOutput:return {"Compatibility","Combined nodes"};
-    case K::SpeedCurve:case K::WindMotion:case K::ScaleMovement:case K::LimitMovement:return {"Motion","Response"};
-    case K::AutoAimEnabled:return {"Settings","Aim"};
-    case K::AutoShootEnabled:return {"Settings","Auto shoot"};
-    case K::RecoilEnabled:case K::RecoilStrength:return {"Settings","Recoil"};
-    case K::CurrentFrame:case K::CaptureSource:return {"Vision","Capture"};
-    case K::Inference:case K::DepthInference:return {"Vision","Models"};
-    case K::DepthToMask:case K::ApplyMask:case K::FilterMask:return {"Vision","Masks"};
-    case K::AimOutput:case K::AutoShootOutput:case K::RecoilOutput:return {"Outputs","Controls"};
-    case K::VisionOutput:return {"Outputs","Observations"};
-    case K::CollectDataset:case K::DatasetOutput:case K::DatasetLabels:case K::ScreenshotOutput:return {"Outputs","Recording"};
-    case K::RenderOverlay:case K::OverlayOutput:return {"Outputs","Rendering"};
-    case K::RenderDrawing:return {"Drawing","Output"};
-    case K::DrawingStyle:return {"Drawing","Style"};
-    case K::DrawPoint:case K::DrawLine:case K::DrawBox:case K::DrawCircle:case K::DrawPolyline:case K::DrawTextPrimitive:case K::MergeDrawings:return {"Drawing","Primitives"};
-    case K::AppendPoint:case K::MergePoints:case K::PointAt:case K::PredictPath:case K::PointTrail:return {"Drawing","Point lists"};
-    case K::ReroutePoints:case K::RerouteDrawing:case K::RerouteDrawingStyle:return {"Routing","Drawing"};
-    case K::ImagePreview:return {"Utilities","Inspection"};
-    case K::OverlayBoxes:case K::OverlayFrame:case K::OverlayMotion:case K::OverlayIcon:case K::OverlayDepth:case K::OverlayCorrection:return {"Outputs","Overlay layers"};
-    case K::RerouteOverlay:case K::RerouteLabels:return {"Routing","Settings"};
-    case K::RerouteBoolean:case K::RerouteNumber:case K::RerouteInteger:case K::ReroutePoint:return {"Routing","Signals"};
-    case K::RerouteString:case K::RerouteMonitor:case K::RerouteMonitors:return {"Routing","Values"};
-    case K::RerouteDetections:case K::RerouteTarget:return {"Routing","Targets"};
-    case K::RerouteMovement:return {"Routing","Movement"};
-    case K::RerouteFrame:case K::RerouteDepth:case K::RerouteMask:return {"Routing","Images"};
+    case K::AimHeld:case K::ShootHeld:case K::ZoomHeld:return {"输入","控制按键"};
+    case K::KeyHeld:case K::KeyPressed:case K::KeyReleased:return {"输入","键盘"};
+    case K::Center:case K::CaptureFps:case K::Detections:case K::ControlActive:return {"输入","运行数据"};
+    case K::Boolean:case K::Number:case K::Integer:case K::String:return {"数值",nullptr};
+    case K::ToFloat:case K::ToInteger:case K::IntegerToString:case K::FloatToString:return {"数学","转换"};
+    case K::IntegerAdd:case K::IntegerSubtract:case K::IntegerMultiply:case K::IntegerDivide:case K::IntegerClamp:return {"数学","整数"};
+    case K::Greater:case K::Less:return {"逻辑","比较"};
+    case K::Pulse:case K::Toggle:return {"逻辑","计时与状态"};
+    case K::ChooseTarget:case K::TrackDetections:return {"目标","选择"};
+    case K::Target:case K::TargetNearest:case K::TargetTracker:case K::AimPoint:case K::ScopeCheck:case K::Prediction:return {"兼容性","组合节点"};
+    case K::TargetValid:case K::TargetObserved:return {"目标","条件"};
+    case K::TargetDistance:return {"目标","属性"};
+    case K::CameraCompensation:return {"运动","预测"};
+    case K::MotionEstimate:case K::MotionPosition:case K::MotionVelocity:case K::MotionDamping:case K::MotionReady:case K::PredictionTime:case K::ProjectPoint:case K::FutureTrail:return {"运动","估计与投影"};
+    case K::TargetAnchor:return {"目标","属性"};
+    case K::BoxPoint:case K::BoxContainsPoint:return {"点","边界框"};
+    case K::NormalizeFps:return {"运动","鼠标换算"};
+    case K::MouseDelta:case K::MouseCalibration:return {"兼容性","组合节点"};
+    case K::MouseProfile:case K::SharedCalibration:case K::CalibrationScale:case K::PixelsToCounts:case K::ApplyMouseSpeed:return {"运动","鼠标换算"};
+    case K::PointDelta:return {"点","变换"};
+    case K::SharedMouseDelta:case K::SharedRecoilOutput:return {"兼容性","组合节点"};
+    case K::SpeedCurve:case K::WindMotion:case K::ScaleMovement:case K::LimitMovement:return {"运动","响应"};
+    case K::AutoAimEnabled:return {"设置","瞄准"};
+    case K::AutoShootEnabled:return {"设置","自动射击"};
+    case K::RecoilEnabled:case K::RecoilStrength:return {"设置","后坐力"};
+    case K::CurrentFrame:case K::CaptureSource:return {"视觉","采集"};
+    case K::Inference:case K::DepthInference:return {"视觉","模型"};
+    case K::DepthToMask:case K::ApplyMask:case K::FilterMask:return {"视觉","遮罩"};
+    case K::AimOutput:case K::AutoShootOutput:case K::RecoilOutput:return {"输出","控制"};
+    case K::VisionOutput:return {"输出","观测"};
+    case K::CollectDataset:case K::DatasetOutput:case K::DatasetLabels:case K::ScreenshotOutput:return {"输出","录制"};
+    case K::RenderOverlay:case K::OverlayOutput:return {"输出","渲染"};
+    case K::RenderDrawing:return {"绘图","输出"};
+    case K::DrawingStyle:return {"绘图","样式"};
+    case K::DrawPoint:case K::DrawLine:case K::DrawBox:case K::DrawCircle:case K::DrawPolyline:case K::DrawTextPrimitive:case K::MergeDrawings:return {"绘图","图元"};
+    case K::AppendPoint:case K::MergePoints:case K::PointAt:case K::PredictPath:case K::PointTrail:return {"绘图","点列表"};
+    case K::ReroutePoints:case K::RerouteDrawing:case K::RerouteDrawingStyle:return {"布线","绘图"};
+    case K::ImagePreview:return {"实用工具","检查"};
+    case K::OverlayBoxes:case K::OverlayFrame:case K::OverlayMotion:case K::OverlayIcon:case K::OverlayDepth:case K::OverlayCorrection:return {"输出","叠加图层"};
+    case K::RerouteOverlay:case K::RerouteLabels:return {"布线","设置"};
+    case K::RerouteBoolean:case K::RerouteNumber:case K::RerouteInteger:case K::ReroutePoint:return {"布线","信号"};
+    case K::RerouteString:case K::RerouteMonitor:case K::RerouteMonitors:return {"布线","数值"};
+    case K::RerouteDetections:case K::RerouteTarget:return {"布线","目标"};
+    case K::RerouteMovement:return {"布线","移动"};
+    case K::RerouteFrame:case K::RerouteDepth:case K::RerouteMask:return {"布线","图片"};
     default:break;
     }
-    if(!std::strcmp(def.category,"Logic"))return {"Logic","Boolean"};
-    if(!std::strcmp(def.category,"Math"))return {"Math","Numbers"};
-    if(!std::strcmp(def.category,"Points"))return {"Math","Points"};
-    if(!std::strcmp(def.category,"Targets"))return {"Targets","Properties"};
-    if(!std::strcmp(def.category,"Detections"))return {"Targets","Detection filters"};
+    if(!std::strcmp(def.category,"逻辑"))return {"逻辑","布尔值"};
+    if(!std::strcmp(def.category,"数学"))return {"数学","数字"};
+    if(!std::strcmp(def.category,"点"))return {"数学","点"};
+    if(!std::strcmp(def.category,"目标"))return {"目标","属性"};
+    if(!std::strcmp(def.category,"检测结果"))return {"目标","检测筛选"};
     return {def.category,nullptr};
 }
 struct CatalogMenu
@@ -2502,7 +2510,7 @@ bool retainCatalogPreview(NodeKind kind)
     const auto& preview=editor.catalogPreview;const auto& context=*ImGui::GetCurrentContext();
     if(preview.kind!=kind||preview.owner!=ImGui::GetCurrentWindow()->ID||preview.drawnFrame<ImGui::GetFrameCount()-1)return false;
     auto bounds=preview.bounds;bounds.Expand(12);
-    const auto* window=ImGui::FindWindowByName("Node preview###catalog_node_preview");
+    const auto* window=ImGui::FindWindowByName("节点预览###catalog_node_preview");
     return bounds.Contains(ImGui::GetIO().MousePos)||(window&&context.ActiveIdWindow==window&&context.ActiveId!=0)||ImGui::GetTime()-preview.hoveredAt<0.25;
 }
 const std::string& catalogDefaultValue(const InputDefaultDisplay& value)
@@ -2555,7 +2563,7 @@ void layoutCatalogCard(CatalogPreviewState& preview,float width)
 {
     if(preview.layoutWidth==width)return;
     preview.layoutWidth=width;preview.rows.clear();++preview.layouts;
-    const auto& def=definition(preview.kind);const float font=ImGui::GetFontSize();
+    const auto& def=ZhCN::node(preview.kind);const float font=ImGui::GetFontSize();
     const auto measure=[&](const char* text,float wrap){return ImGui::GetFont()->CalcTextSizeA(font,FLT_MAX,std::max(1.0f,wrap),text);};
     preview.headerHeight=std::max(HeaderHeight,measure(def.title,width-30).y+12);
     float y=preview.headerHeight+8;
@@ -2589,7 +2597,7 @@ void layoutCatalogCard(CatalogPreviewState& preview,float width)
 }
 void drawCatalogCard(CatalogPreviewState& preview)
 {
-    auto* draw=ImGui::GetWindowDrawList();const auto& def=definition(preview.kind);const float font=ImGui::GetFontSize();
+    auto* draw=ImGui::GetWindowDrawList();const auto& def=ZhCN::node(preview.kind);const float font=ImGui::GetFontSize();
     const auto p=add(ImGui::GetCursorScreenPos(),ImVec2(5,4));const float width=std::max(32.0f,ImGui::GetContentRegionAvail().x-10);
     layoutCatalogCard(preview,width);const auto q=add(p,ImVec2(width,preview.cardHeight));
     const auto accent=def.outputs.empty()?Cyan:pinColor(def.outputs[0].type);
@@ -2639,7 +2647,7 @@ void drawCatalogCard(CatalogPreviewState& preview)
             ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,ImVec2(5,4));ImGui::BeginDisabled();
             const auto row=localSettingsRow(add(a,ImVec2(5,6)),std::max(1.0f,b.x-a.x-21),font,1);
             const bool named=variableGet(preview.kind)||variableSet(preview.kind)||calibrationIdentifier(preview.kind);
-            draw->AddText(row.label.Min,ImGui::GetColorU32(ImGuiCol_Text),named?"Name":"Value");
+            draw->AddText(row.label.Min,ImGui::GetColorU32(ImGuiCol_Text),named?"名称":"值");
             ImGui::SetCursorScreenPos(row.value.Min);ImGui::SetNextItemWidth(row.value.GetWidth());
             if(preview.kind==NodeKind::Boolean)
             {
@@ -2659,7 +2667,7 @@ void drawCatalogCard(CatalogPreviewState& preview)
         {
             const ImVec2 a(p.x+10,p.y+preview.settingsY),b(q.x-10,q.y-12);
             draw->AddRectFilled(a,b,IM_COL32(17,19,23,255),4);draw->AddRect(a,b,IM_COL32(66,73,83,150),4);
-            const char* label="Connect any data";const float wrap=std::max(1.0f,b.x-a.x-16);
+            const char* label="连接任意数据";const float wrap=std::max(1.0f,b.x-a.x-16);
             const auto size=ImGui::GetFont()->CalcTextSizeA(font,FLT_MAX,wrap,label);
             draw->AddText(ImGui::GetFont(),font,add(ImVec2((a.x+b.x)*0.5f,(a.y+b.y)*0.5f),multiply(size,-0.5f)),IM_COL32(137,146,159,255),label,nullptr,wrap);
         }
@@ -2694,10 +2702,10 @@ void drawCatalogPreview()
     {
         preview.kind=preview.requested;preview.node=defaultNode(preview.kind,1);preview.display=NodeDisplay{};
         if(preview.kind==NodeKind::Boolean)preview.node.value=1;
-        for(std::size_t pin=0;pin<definition(preview.kind).inputs.size();++pin)inputDefault(preview.display,preview.node,pin);
+        for(std::size_t pin=0;pin<ZhCN::node(preview.kind).inputs.size();++pin)inputDefault(preview.display,preview.node,pin);
         preview.measuredFont=nullptr;preview.contentHeight=0;preview.layoutWidth=-1;++preview.builds;
     }
-    const auto& def=definition(preview.kind);const float font=ImGui::GetFontSize();
+    const auto& def=ZhCN::node(preview.kind);const float font=ImGui::GetFontSize();
     if(preview.measuredFont!=ImGui::GetFont()||preview.measuredSize!=font)
     {
         float width=ImGui::CalcTextSize(def.title).x+48;
@@ -2720,7 +2728,7 @@ void drawCatalogPreview()
     ImGui::PushStyleColor(ImGuiCol_PopupBg,ImVec4(0.11f,0.12f,0.14f,0.98f));
     const auto flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoCollapse|
         ImGuiWindowFlags_NoNav|ImGuiWindowFlags_NoFocusOnAppearing|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_Tooltip;
-    if(ImGui::Begin("Node preview###catalog_node_preview",nullptr,flags))
+    if(ImGui::Begin("节点预览###catalog_node_preview",nullptr,flags))
     {
         auto* window=ImGui::GetCurrentWindow();
         // A read-only surface consumes background clicks without focusing the
@@ -2728,7 +2736,7 @@ void drawCatalogPreview()
         const auto bodyId=window->GetID("##read_only_surface");bool hovered=false,held=false;
         ImGui::ItemAdd(window->InnerRect,bodyId,nullptr,ImGuiItemFlags_NoNav);
         ImGui::ButtonBehavior(window->InnerRect,bodyId,&hovered,&held,ImGuiButtonFlags_NoNavFocus);
-        ImGui::TextDisabled("Node preview");
+        ImGui::TextDisabled("节点预览");
         ImGui::PushTextWrapPos(0);ImGui::TextUnformatted(def.description);ImGui::PopTextWrapPos();
         ImGui::Separator();
         drawCatalogCard(preview);
@@ -2741,7 +2749,7 @@ void drawCatalogPreview()
 }
 void catalogItem(Graph& graph,int index,NodeKind kind,bool showCategory=false)
 {
-    const auto& def=definition(kind);const auto path=catalogPath(def);
+    const auto& def=ZhCN::node(kind);const auto path=catalogPath(def);
     if(ImGui::MenuItem(def.title,showCategory?path.group:nullptr))
     {
         std::string error;
@@ -2818,7 +2826,7 @@ CatalogMenu catalogTree(const std::vector<NodeKind>& kinds)
 {
     CatalogMenu tree;
     for(auto kind:kinds)
-    {const auto path=catalogPath(definition(kind));auto& group=tree.branch(path.group);(path.subgroup?group.branch(path.subgroup):group).nodes.push_back(kind);}
+    {const auto path=catalogPath(ZhCN::node(kind));auto& group=tree.branch(path.group);(path.subgroup?group.branch(path.subgroup):group).nodes.push_back(kind);}
     return tree;
 }
 int catalogSearchInput(ImGuiInputTextCallbackData* data)
@@ -2845,9 +2853,10 @@ int catalogSearchInput(ImGuiInputTextCallbackData* data)
 int catalogSearchRank(NodeKind kind,const std::string& query)
 {
     const auto lower=[](std::string text){for(auto& c:text)if(c>='A'&&c<='Z')c+='a'-'A';return text;};
-    const auto title=lower(definition(kind).title),shortTitle=lower(compactTitle(kind));
-    if(title==query||shortTitle==query)return 0;
-    if(title.rfind(query,0)==0||shortTitle.rfind(query,0)==0)return 1;
+    const auto title=lower(ZhCN::node(kind).title),shortTitle=lower(compactTitle(kind));
+    const auto english=lower(NodeGraph::definition(kind).title);
+    if(title==query||shortTitle==query||english==query)return 0;
+    if(english.rfind(query,0)==0||title.rfind(query,0)==0||shortTitle.rfind(query,0)==0)return 1;
     if(title.find(query)!=std::string::npos||shortTitle.find(query)!=std::string::npos)return 2;
     return 3;
 }
@@ -2857,7 +2866,7 @@ void refreshCatalogSearch(const Graph& graph,int index)
     refreshCatalogCandidates(graph,index);
     if(state.filteredReady&&state.query==editor.search)return;
     state.query=editor.search;state.nodes.clear();
-    for(auto kind:state.available)if(matches(definition(kind)))state.nodes.push_back(kind);
+    for(auto kind:state.available)if(matches(ZhCN::node(kind)))state.nodes.push_back(kind);
     std::string query=state.query;for(auto& c:query)if(c>='A'&&c<='Z')c+='a'-'A';
     std::stable_sort(state.nodes.begin(),state.nodes.end(),[&](NodeKind a,NodeKind b){return catalogSearchRank(a,query)<catalogSearchRank(b,query);});
     state.selected=0;state.reveal=true;state.filteredReady=true;++state.builds;
@@ -2865,7 +2874,7 @@ void refreshCatalogSearch(const Graph& graph,int index)
 bool catalogSearchResults()
 {
     auto& state=editor.catalogSearch;const int count=static_cast<int>(state.nodes.size());
-    if(!count){ImGui::TextDisabled("No matching nodes.");state.step=0;return false;}
+    if(!count){ImGui::TextDisabled("没有匹配的节点。");state.step=0;return false;}
     state.selected=((state.selected+state.step)%count+count)%count;state.step=0;
     const float font=ImGui::GetFontSize(),rowHeight=std::ceil(font*1.8f+10);
     const auto* viewport=ImGui::GetWindowViewport();
@@ -2877,7 +2886,7 @@ bool catalogSearchResults()
     if(state.reveal)clipper.IncludeItemByIndex(state.selected);
     while(clipper.Step())for(int row=clipper.DisplayStart;row<clipper.DisplayEnd;++row)
     {
-        const auto kind=state.nodes[row];const auto& def=definition(kind);const auto path=catalogPath(def);
+        const auto kind=state.nodes[row];const auto& def=ZhCN::node(kind);const auto path=catalogPath(def);
         const auto p=ImGui::GetCursorScreenPos();ImGui::PushID(static_cast<int>(kind));
         ImGui::PushItemFlag(ImGuiItemFlags_NoNav,true);
         const bool pressed=ImGui::Selectable("##result",row==state.selected,ImGuiSelectableFlags_NoAutoClosePopups,ImVec2(0,rowHeight-ImGui::GetStyle().ItemSpacing.y));
@@ -2919,8 +2928,8 @@ void catalog(Graph& graph, int index)
     {
         ImGui::ClearActiveID();editor.catalogWireNode=0;ImGui::CloseCurrentPopup();ImGui::EndPopup();return;
     }
-    ImGui::TextUnformatted(editor.catalogWireNode?"Add and connect":"Graph");
-    if(editor.catalogWireNode)ImGui::TextDisabled("Only compatible nodes are shown");
+    ImGui::TextUnformatted(editor.catalogWireNode?"添加并连接":"工作流");
+    if(editor.catalogWireNode)ImGui::TextDisabled("仅显示兼容节点");
     ImGui::SetNextItemWidth(272);
     const bool focusSearch=editor.catalogFocus||state.refocus;
     bool openingShortcut=false;
@@ -2948,7 +2957,7 @@ void catalog(Graph& graph, int index)
     auto flags=ImGuiInputTextFlags_EnterReturnsTrue|ImGuiInputTextFlags_CallbackHistory;
     if(!state.pendingText.empty())flags|=ImGuiInputTextFlags_CallbackAlways;
     if(editor.search[0]||state.browse||(!openingShortcut&&!ImGui::GetIO().InputQueueCharacters.empty()))flags|=ImGuiInputTextFlags_CallbackCompletion;
-    const bool enter=ImGui::InputTextWithHint("##search", "Search nodes...", editor.search, sizeof(editor.search),flags,catalogSearchInput,&state);
+    const bool enter=ImGui::InputTextWithHint("##search", "搜索节点（支持中英文）…", editor.search, sizeof(editor.search),flags,catalogSearchInput,&state);
     if(ImGui::IsItemEdited())
     {state.selected=0;state.reveal=true;state.error.clear();if(!state.navigate)state.browse=false;editor.popupUsesKeyboard=true;}
     ImGui::Separator();
@@ -2958,13 +2967,13 @@ void catalog(Graph& graph, int index)
         refreshCatalogSearch(graph,index);choose=catalogSearchResults();
         choose|=(enter||state.accept)&&!state.nodes.empty();
         ImGui::PushTextWrapPos(ImGui::GetCursorPosX()+std::max(180.0f,std::min(360.0f,available.x-16)));
-        ImGui::TextDisabled("Up/Down: select   Tab/Enter: add   Esc: close");ImGui::PopTextWrapPos();
+        ImGui::TextDisabled("↑↓ 选择   Tab/Enter 添加   Esc 关闭");ImGui::PopTextWrapPos();
     }
     else
     {
         refreshCatalogCandidates(graph,index);const auto tree=catalogTree(state.available);
-        if(tree.children.empty())ImGui::TextDisabled("No matching nodes.");
-        else if(beginEditorMenu("Add node")){catalogBranches(graph,index,tree);ImGui::EndMenu();}
+        if(tree.children.empty())ImGui::TextDisabled("没有匹配的节点。");
+        else if(beginEditorMenu("添加节点")){catalogBranches(graph,index,tree);ImGui::EndMenu();}
     }
     if(choose)
     {
@@ -2976,14 +2985,14 @@ void catalog(Graph& graph, int index)
     else if(enter)state.refocus=true;
     if((editor.search[0]||state.browse)&&!state.nodes.empty())requestCatalogPreview(state.nodes[state.selected]);
     state.accept=false;state.navigate=false;state.step=0;
-    if(!state.error.empty())ImGui::TextColored(ImVec4(1,0.45f,0.45f,1),"%s",state.error.c_str());
+    if(!state.error.empty())ImGui::TextColored(ImVec4(1,0.45f,0.45f,1),"%s",ZhCN::text(state.error.c_str()));
     if(!editor.catalogWireNode)
     {
         ImGui::Separator();
-        if(ImGui::MenuItem("Tie wires","Z + drag")){editor.tieMode=true;ImGui::CloseCurrentPopup();}
-        if(ImGui::MenuItem("Group selected nodes","Ctrl+G",false,!editor.selection[index].empty()))groupSelection(graph,index);
-        if(ImGui::MenuItem("Arrange graph","Alt+L",false,!graph.nodes.empty()))arrangeGraph(graph,index);
-        if(ImGui::MenuItem("Paste","Ctrl+V"))pasteSelection(graph,index);
+        if(ImGui::MenuItem("捆扎连线","Z + drag")){editor.tieMode=true;ImGui::CloseCurrentPopup();}
+        if(ImGui::MenuItem("所选节点分组","Ctrl+G",false,!editor.selection[index].empty()))groupSelection(graph,index);
+        if(ImGui::MenuItem("整理布局","Alt+L",false,!graph.nodes.empty()))arrangeGraph(graph,index);
+        if(ImGui::MenuItem("粘贴","Ctrl+V"))pasteSelection(graph,index);
     }
     const auto* popup=ImGui::GetCurrentWindow();
     state.popupSize=ImVec2(popup->DC.CursorMaxPos.x-popup->Pos.x+popup->WindowPadding.x+popup->Scroll.x+2*popup->WindowBorderSize,
@@ -3000,7 +3009,7 @@ void rememberParameterChange()
 constexpr float NumericWheelMinZoom=1.0f;
 bool numericWheelInput(const Node& node,std::size_t pin,const ParameterSpec* spec)
 {
-    const auto type=definition(node.kind).inputs[pin].type;
+    const auto type=ZhCN::node(node.kind).inputs[pin].type;
     return (type==ValueType::Float||type==ValueType::Integer)&&!(spec&&spec->choices)&&
         node.kind!=NodeKind::KeyHeld&&node.kind!=NodeKind::KeyPressed&&node.kind!=NodeKind::KeyReleased;
 }
@@ -3049,8 +3058,8 @@ bool keyParameterControl(const Node& node,const ParameterSpec& spec,double& valu
     const bool keyNode=node.kind==NodeKind::KeyHeld||node.kind==NodeKind::KeyPressed||node.kind==NodeKind::KeyReleased;
     if(!keyNode||spec.kind!=ParameterKind::Integer||spec.minValue<0||spec.maxValue>255)return false;
     const int code=static_cast<int>(value);
-    const char* current="Unassigned";
-    for(const auto& name:key_names)if(KeyCodes::getKeyCode(name)==code){current=name.c_str();break;}
+    const char* current="未分配";
+    for(const auto& name:key_names)if(KeyCodes::getKeyCode(name)==code){current=ZhCN::text(name.c_str());break;}
     bool changed=false;
     if(ImGui::BeginCombo("##value",current,ImGuiComboFlags_NoArrowButton))
     {
@@ -3059,7 +3068,7 @@ bool keyParameterControl(const Node& node,const ParameterSpec& spec,double& valu
         {
             const int key=KeyCodes::getKeyCode(name);
             if(key<spec.minValue||key>spec.maxValue)continue;
-            if(ImGui::Selectable(name.c_str(),key==code)){value=key;changed=true;}
+            if(ImGui::Selectable(ZhCN::text(name.c_str()),key==code)){value=key;changed=true;}
             if(key==code)ImGui::SetItemDefaultFocus();
         }
         ImGui::EndCombo();
@@ -3076,19 +3085,19 @@ bool sourceChoiceControl(const Node& node,const char* key,std::string& value,int
 {
     static std::vector<SourceChoices::Choice> choices;static char custom[1025]{};bool changed=false;
     const bool camera=!std::strcmp(key,"virtual_camera_name");
-    if(!ImGui::BeginCombo("##value",value.empty()?(camera?"Select camera...":"Select window..."):value.c_str()))return false;
+    if(!ImGui::BeginCombo("##value",value.empty()?(camera?"选择摄像头…":"选择窗口…"):value.c_str()))return false;
     ownInputPopup(node.id,pin);
     if(ImGui::IsWindowAppearing()){choices=SourceChoices::enumerate(camera);std::snprintf(custom,sizeof(custom),"%s",value.c_str());}
-    if(ImGui::Button("Refresh"))choices=SourceChoices::enumerate(camera);
+    if(ImGui::Button("刷新"))choices=SourceChoices::enumerate(camera);
     if(ImGui::BeginChild("##sources",ImVec2(300,std::max(1,std::min(8,static_cast<int>(choices.size())))*ImGui::GetTextLineHeightWithSpacing()+4)))
     {
         ImGuiListClipper clipper;clipper.Begin(static_cast<int>(choices.size()));
         while(clipper.Step())for(int i=clipper.DisplayStart;i<clipper.DisplayEnd;++i)
             {ImGui::PushID(i);if(ImGui::Selectable(choices[i].label.c_str(),choices[i].value==value)){value=choices[i].value;std::snprintf(custom,sizeof(custom),"%s",value.c_str());changed=true;}ImGui::PopID();}
-        if(choices.empty())ImGui::TextDisabled(camera?"No cameras found.":"No capture windows found.");
+        if(choices.empty())ImGui::TextDisabled(camera?"未找到摄像头。":"未找到可采集的窗口。");
     }
     ImGui::EndChild();ImGui::SetNextItemWidth(-1);
-    if(ImGui::InputTextWithHint("##custom","Custom name...",custom,sizeof(custom))){value=custom;changed=true;}
+    if(ImGui::InputTextWithHint("##custom","自定义名称…",custom,sizeof(custom))){value=custom;changed=true;}
     ImGui::EndCombo();return changed;
 }
 bool textChoiceControl(const Node& node,const char* key,std::string& value,int pin)
@@ -3103,12 +3112,12 @@ bool textChoiceControl(const Node& node,const char* key,std::string& value,int p
     else if(name=="game_overlay_icon_anchor")choices={"center","top","bottom","head"};
     if(choices.empty())return false;
     bool changed=false;
-    if(ImGui::BeginCombo("##value",value.c_str(),ImGuiComboFlags_NoArrowButton))
+    if(ImGui::BeginCombo("##value",ZhCN::text(value.c_str()),ImGuiComboFlags_NoArrowButton))
     {
         ownInputPopup(node.id,pin);
         for(const char* choice:choices)
         {
-            if(ImGui::Selectable(choice,value==choice)){value=choice;changed=true;}
+            if(ImGui::Selectable(ZhCN::text(choice),value==choice)){value=choice;changed=true;}
             if(value==choice)ImGui::SetItemDefaultFocus();
         }
         ImGui::EndCombo();
@@ -3173,8 +3182,8 @@ void refreshModelChoices(bool depth,bool engines)
                 modelMenu.choices.push_back({name,legacy?path:name,path,legacy});
             }
         }
-        catch(const std::exception&){modelMenu.error="Cannot read the model folder.";}
-        if(error)modelMenu.error="Cannot read the model folder.";
+        catch(const std::exception&){modelMenu.error="无法读取模型目录。";}
+        if(error)modelMenu.error="无法读取模型目录。";
     }
     std::sort(modelMenu.choices.begin(),modelMenu.choices.end(),[](const ModelChoice& a,const ModelChoice& b){return a.legacy!=b.legacy?!a.legacy:a.name<b.name;});
 }
@@ -3201,7 +3210,7 @@ std::string modelChoiceKey(const Node& node,const std::string& value)
 bool modelChoiceControl(const Node& node,std::string& value,int graph,int pin,InputDefaultDisplay& state,float width,float scale,bool engines)
 {
     const bool depth=node.kind==NodeKind::DepthInference;
-    std::string preview="Select model...";
+    std::string preview="选择模型…";
     if(!value.empty())try{preview=std::filesystem::u8path(value).filename().u8string();if(preview.empty())preview=value;}catch(const std::exception&){preview=value;}
     ImGui::SetNextWindowSizeConstraints(ImVec2(std::max(width,280*scale),0),ImVec2(std::max(width,600*scale),std::numeric_limits<float>::max()));
     if(!ImGui::BeginCombo("##value",preview.c_str()))return false;
@@ -3220,7 +3229,7 @@ bool modelChoiceControl(const Node& node,std::string& value,int graph,int pin,In
     if(appearing)ImGui::SetNextWindowScroll(ImVec2(0,0));
     if(ImGui::BeginChild("##model_list",ImVec2(0,rows*modelMenu.rowHeight+4*scale),ImGuiChildFlags_None))
     {
-        if(modelMenu.choices.empty())ImGui::TextDisabled("%s",modelMenu.error.empty()?"No compatible models found.":modelMenu.error.c_str());
+        if(modelMenu.choices.empty())ImGui::TextDisabled("%s",modelMenu.error.empty()?"未找到兼容的模型。":modelMenu.error.c_str());
         ImGuiListClipper clipper;clipper.Begin(static_cast<int>(modelMenu.choices.size()),modelMenu.rowHeight);
         if(appearing&&modelMenu.selected>=0)clipper.IncludeItemByIndex(modelMenu.selected);
         while(clipper.Step())for(int i=clipper.DisplayStart;i<clipper.DisplayEnd;++i)
@@ -3236,21 +3245,21 @@ bool modelChoiceControl(const Node& node,std::string& value,int graph,int pin,In
         }
     }
     ImGui::EndChild();ImGui::Separator();
-    if(ImGui::Selectable("Choose file..."))
+    if(ImGui::Selectable("选择文件…"))
     {editor.fileAction=3;editor.fileGraph=graph;editor.fileNode=node.id;editor.fileParameter="model_path";owned=ImGui::GetCurrentContext()->LastItemData;}
     const std::size_t length=state.textParameter?std::min<std::size_t>(1024,state.textParameter->maxLength):1024;
     state.editBuffer.resize(length+1,0);
     if(value!=state.editBuffer.data())
     {std::fill(state.editBuffer.begin(),state.editBuffer.end(),0);std::memcpy(state.editBuffer.data(),value.data(),std::min(value.size(),length));}
     ImGui::SetNextItemWidth(-1);
-    if(ImGui::InputTextWithHint("##custom_path","Custom path...",state.editBuffer.data(),state.editBuffer.size()))
+    if(ImGui::InputTextWithHint("##custom_path","自定义路径…",state.editBuffer.data(),state.editBuffer.size()))
     {value=state.editBuffer.data();changed=true;}
     if(ImGui::IsItemActive()||ImGui::IsItemEdited()){owned=ImGui::GetCurrentContext()->LastItemData;ownInlineItem(node.id);}
     ImGui::EndCombo();ImGui::GetCurrentContext()->LastItemData=owned;return changed;
 }
 int drivenInput(const Graph& graph,const Node& node,const char* key)
 {
-    const auto& inputs=definition(node.kind).inputs;
+    const auto& inputs=ZhCN::node(node.kind).inputs;
     for(std::size_t pin=0;pin<inputs.size();++pin)
         if((inputs[pin].defaultParameter&&std::strcmp(inputs[pin].defaultParameter,key)==0)||
             (node.kind==NodeKind::CaptureSource&&pin==0&&(!std::strcmp(key,"monitor_idx")||!std::strcmp(key,"monitor_device")||!std::strcmp(key,"capture_target"))))
@@ -3267,7 +3276,7 @@ void variableNameControl(Graph& graph,int id,NodeDisplay& state)
     if(ImGui::InputText("##name",buffer.data(),buffer.size()))
     {rememberParameterChange();node->textParameters["name"]=buffer.data();edited();}
     ownInlineItem(id);
-    if(ImGui::IsItemHovered())ImGui::SetTooltip(calibrationIdentifier(node->kind)?"The same name connects Mouse calibration to Shared calibration in every Logic workflow.":"Static identifier shared by a matching Get and Set pair.");
+    if(ImGui::IsItemHovered())ImGui::SetTooltip(calibrationIdentifier(node->kind)?"在各逻辑工作流中，鼠标标定和共享标定通过相同名称关联。":"配对的读取和写入节点共用的固定标识。");
 }
 ImRect settingsRect(const Graph& graph,ImVec2 origin,const Node& node)
 {
@@ -3308,9 +3317,9 @@ void inlineSettings(Graph& graph,int index,int id,NodeDisplay& state,ImVec2 orig
     ImGui::BeginDisabled(!interactive);
     const auto row=localSettingsRow(ImVec2(window->WorkRect.Min.x,top),window->WorkRect.GetWidth(),ImGui::GetFontSize(),scale);
     const bool named=variableGet(node->kind)||variableSet(node->kind)||calibrationIdentifier(node->kind);
-    ImGui::SetCursorScreenPos(row.label.Min);ImGui::TextUnformatted(named?"Name":"Value");
+    ImGui::SetCursorScreenPos(row.label.Min);ImGui::TextUnformatted(named?"名称":"值");
     const bool labelPressed=ImGui::IsItemClicked(ImGuiMouseButton_Left);
-    if(named&&ImGui::IsItemHovered())ImGui::SetTooltip(calibrationIdentifier(node->kind)?"Shared name: connects calibration sources and readers across Logic workflows.":"Variable name: connects the matching Get and Set in this graph.");
+    if(named&&ImGui::IsItemHovered())ImGui::SetTooltip(calibrationIdentifier(node->kind)?"共享名称用于跨逻辑工作流连接标定源和读取节点。":"变量名用于关联本工作流中的读取和写入节点。");
     ImGui::SetCursorScreenPos(row.value.Min);ImGui::SetNextItemWidth(row.value.GetWidth());
     if(node->kind==NodeKind::Boolean)
     {
@@ -3329,7 +3338,7 @@ void inlineSettings(Graph& graph,int index,int id,NodeDisplay& state,ImVec2 orig
             if((changed||wheeled)&&std::isfinite(value))
             {if(!wheeled)rememberParameterChange();node->value=value;edited();if(wheeled)finishNumericWheelChange();}
             ownInlineItem(id);
-            if(ImGui::IsItemHovered())ImGui::SetTooltip("At 100%% zoom or closer, click to enable the wheel. Shift: finer Float steps. Ctrl: faster. Moving away disables it.");
+            if(ImGui::IsItemHovered())ImGui::SetTooltip("缩放至 100%% 或以上时，点击后可用滚轮调整。Shift 微调浮点数，Ctrl 加速，移开鼠标后停止。");
         }
         else if(node->kind==NodeKind::Integer)
         {
@@ -3338,7 +3347,7 @@ void inlineSettings(Graph& graph,int index,int id,NodeDisplay& state,ImVec2 orig
             const bool wheeled=numericWheelValue(graph,index,id,-1,value,true,MinInteger,MaxInteger,changed);
             if(changed||wheeled){if(!wheeled)rememberParameterChange();node->value=value;edited();if(wheeled)finishNumericWheelChange();}
             ownInlineItem(id);
-            if(ImGui::IsItemHovered())ImGui::SetTooltip("At 100%% zoom or closer, click to enable the wheel. Ctrl: faster. Moving away disables it.");
+            if(ImGui::IsItemHovered())ImGui::SetTooltip("缩放至 100%% 或以上时，点击后可用滚轮调整。Ctrl 加速，移开鼠标后停止。");
         }
         else variableNameControl(graph,id,state);
         ImGui::PopStyleVar();
@@ -3357,7 +3366,7 @@ bool scalarInput(const Pin& pin)
 }
 bool editableInput(const Node& node,std::size_t pin,std::uint64_t connectedInputs)
 {
-    const auto& input=definition(node.kind).inputs[pin];
+    const auto& input=ZhCN::node(node.kind).inputs[pin];
     if(!scalarInput(input)||(connectedInputs&(std::uint64_t{1}<<pin)))return false;
     if(node.kind==NodeKind::CaptureSource&&(connectedInputs&1)&&input.defaultParameter)
         for(const char* key:{"monitor_idx","monitor_device","capture_target"})if(std::strcmp(input.defaultParameter,key)==0)return false;
@@ -3366,14 +3375,14 @@ bool editableInput(const Node& node,std::size_t pin,std::uint64_t connectedInput
 float inputLabelRight(const Graph& graph,const Node& node,std::size_t pin,ImVec2 origin,float font)
 {
     const auto p=screenPoint(graph,origin,node.x,node.y);const float right=p.x+(cardWidth(node)-12)*graph.zoom;
-    const auto& outputs=definition(node.kind).outputs;
+    const auto& outputs=ZhCN::node(node.kind).outputs;
     if(pin>=outputs.size())return right;
     const float outputWidth=ImGui::GetFont()->CalcTextSizeA(font,std::numeric_limits<float>::max(),0,outputs[pin].name).x;
     return std::max(p.x+cardWidth(node)*graph.zoom*0.55f,right-outputWidth)-8*graph.zoom;
 }
 ImRect inputValueRect(const Graph& graph,const Node& node,std::size_t pin,ImVec2 origin,float font,float desiredWidth,float labelWidth=-1)
 {
-    const auto& def=definition(node.kind);const auto port=portPoint(graph,origin,node,false,static_cast<int>(pin));
+    const auto& def=ZhCN::node(node.kind);const auto port=portPoint(graph,origin,node,false,static_cast<int>(pin));
     const float left=port.x+12*graph.zoom;
     const float right=inputLabelRight(graph,node,pin,origin,font);
     if(labelWidth<0)labelWidth=ImGui::GetFont()->CalcTextSizeA(font,std::numeric_limits<float>::max(),0,def.inputs[pin].name).x;
@@ -3396,14 +3405,14 @@ float inputValueWidth(NodeDisplay& display,const Node& node,std::size_t pin,std:
         cached.measureFont=font;cached.measureSize=size;
         cached.naturalWidth=font->CalcTextSizeA(size,std::numeric_limits<float>::max(),0,cached.text.c_str()).x;
     }
-    const float minimum=editableInput(node,pin,connected)?inputEditorWidth(definition(node.kind).inputs[pin],zoom):0;
-    const float arrow=modelPathInput(node.kind,definition(node.kind).inputs[pin].defaultParameter)?18*zoom:0;
+    const float minimum=editableInput(node,pin,connected)?inputEditorWidth(ZhCN::node(node.kind).inputs[pin],zoom):0;
+    const float arrow=modelPathInput(node.kind,ZhCN::node(node.kind).inputs[pin].defaultParameter)?18*zoom:0;
     return std::max(minimum,cached.naturalWidth+6*zoom+arrow);
 }
 bool inlineInputDefault(Graph& graph,int index,int id,std::size_t pin,NodeDisplay& display,const ImRect& bounds,float scale)
 {
     auto* node=findNode(graph,id);if(!node||bounds.GetWidth()<12*scale)return false;
-    const auto& input=definition(node->kind).inputs[pin];
+    const auto& input=ZhCN::node(node->kind).inputs[pin];
     inputDefault(display,*node,pin);auto& state=display.defaults[pin];
     const auto* parameterSpec=state.parameter;const auto* textSpec=state.textParameter;
     const bool required=state.kind==InputDefaultKind::Required;
@@ -3423,7 +3432,7 @@ bool inlineInputDefault(Graph& graph,int index,int id,std::size_t pin,NodeDispla
     ImGui::SetCursorScreenPos(bounds.Min);ImGui::SetNextItemWidth(bounds.GetWidth());
     if(input.type==ValueType::Boolean)
     {
-        if(ImGui::Button(number!=0?"true":"false",bounds.GetSize())){number=number==0?1:0;changed=true;}
+        if(ImGui::Button(number!=0?"真":"假",bounds.GetSize())){number=number==0?1:0;changed=true;}
     }
     else if(input.type==ValueType::String)
     {
@@ -3446,7 +3455,7 @@ bool inlineInputDefault(Graph& graph,int index,int id,std::size_t pin,NodeDispla
                 ImGui::SetCursorScreenPos(ImVec2(bounds.Max.x-18*scale,bounds.Min.y));
                 if(ImGui::Button("...",ImVec2(18*scale,bounds.GetHeight())))
                 {editor.fileAction=3;editor.fileGraph=index;editor.fileNode=id;editor.fileParameter=textSpec->key;}
-                if(ImGui::IsItemHovered())ImGui::SetTooltip("Choose a file");
+                if(ImGui::IsItemHovered())ImGui::SetTooltip("选择文件");
                 ImGui::GetCurrentContext()->LastItemData=field;
             }
         }
@@ -3497,39 +3506,39 @@ void inspector(Graph& graph,int index)
     const auto* node=findNode(graph,editor.selected[index]);
     if(!node){ImGui::EndPopup();return;}
     const Node snapshot=*node;const int id=node->id;
-    ImGui::TextDisabled("%s",definition(snapshot.kind).title);
+    ImGui::TextDisabled("%s",ZhCN::node(snapshot.kind).title);
     if(snapshot.kind==NodeKind::CollectDataset||snapshot.kind==NodeKind::DatasetOutput)
     {
         const int key=index*NodeKeyStride+id;const auto state=cvm::GetDataCollectionNodeUiState(key);
-        if(ImGui::MenuItem("Copy recording folder",nullptr,false,!state.resolved_output_dir.empty()))ImGui::SetClipboardText(state.resolved_output_dir.c_str());
-        if(ImGui::MenuItem("Reset recording counters"))cvm::ResetDataCollectionNodeCounters(key);
+        if(ImGui::MenuItem("复制录制目录",nullptr,false,!state.resolved_output_dir.empty()))ImGui::SetClipboardText(state.resolved_output_dir.c_str());
+        if(ImGui::MenuItem("重置录制计数"))cvm::ResetDataCollectionNodeCounters(key);
         ImGui::Separator();
     }
-    if(ImGui::MenuItem("Node information","Enter"))openProperties(index);
+    if(ImGui::MenuItem("节点信息","Enter"))openProperties(index);
     if(snapshot.kind==NodeKind::ImagePreview)
     {
         const auto* value=nodeValue(index,id,telemetryFresh(index,std::chrono::steady_clock::now()));const auto content=value?value->preview:Preview{};
-        if(ImGui::MenuItem("Copy preview value",nullptr,false,content&&content->width==0))ImGui::SetClipboardText(content->text.c_str());
+        if(ImGui::MenuItem("复制预览值",nullptr,false,content&&content->width==0))ImGui::SetClipboardText(content->text.c_str());
     }
-    if(ImGui::MenuItem("Copy","Ctrl+C"))copySelection(graph,index);
-    if(ImGui::MenuItem("Duplicate","Ctrl+D"))duplicateSelection(graph,index);
-    if(ImGui::MenuItem("Bypass","Ctrl+B",snapshot.bypassed,canBypass(snapshot.kind)))bypassSelection(graph,index);
-    if(ImGui::MenuItem("Disable","Ctrl+M",snapshot.disabled))disableSelection(graph,index);
-    if(ImGui::MenuItem("Collapse / expand","Space",snapshot.collapsed,!reroute(snapshot.kind)))collapseSelection(graph,index);
-    if(beginEditorMenu("Size",!reroute(snapshot.kind)))
+    if(ImGui::MenuItem("复制","Ctrl+C"))copySelection(graph,index);
+    if(ImGui::MenuItem("创建副本","Ctrl+D"))duplicateSelection(graph,index);
+    if(ImGui::MenuItem("旁路","Ctrl+B",snapshot.bypassed,canBypass(snapshot.kind)))bypassSelection(graph,index);
+    if(ImGui::MenuItem("禁用","Ctrl+M",snapshot.disabled))disableSelection(graph,index);
+    if(ImGui::MenuItem("折叠或展开","Space",snapshot.collapsed,!reroute(snapshot.kind)))collapseSelection(graph,index);
+    if(beginEditorMenu("尺寸",!reroute(snapshot.kind)))
     {
-        if(ImGui::MenuItem("Automatic / reset"))resizeSelection(graph,index,NodeSizePreset::Automatic);
-        if(ImGui::MenuItem("Fit height to visible settings"))resizeSelection(graph,index,NodeSizePreset::FitContent);
-        if(ImGui::MenuItem("Compact width"))resizeSelection(graph,index,NodeSizePreset::Compact);
-        if(ImGui::MenuItem("Wide"))resizeSelection(graph,index,NodeSizePreset::Wide);
+        if(ImGui::MenuItem("自动调整或重置"))resizeSelection(graph,index,NodeSizePreset::Automatic);
+        if(ImGui::MenuItem("适应可见设置高度"))resizeSelection(graph,index,NodeSizePreset::FitContent);
+        if(ImGui::MenuItem("紧凑宽度"))resizeSelection(graph,index,NodeSizePreset::Compact);
+        if(ImGui::MenuItem("加宽"))resizeSelection(graph,index,NodeSizePreset::Wide);
         ImGui::EndMenu();
     }
     ImGui::Separator();
-    if(ImGui::MenuItem("Disconnect"))
+    if(ImGui::MenuItem("断开"))
     {
         remember();graph.links.erase(std::remove_if(graph.links.begin(),graph.links.end(),[id](const Link& link){return link.fromNode==id||link.toNode==id;}),graph.links.end());edited();
     }
-    if(ImGui::MenuItem("Delete","Delete"))deleteSelection(graph,index);
+    if(ImGui::MenuItem("删除","Delete"))deleteSelection(graph,index);
     ImGui::EndPopup();
 }
 int drawWireBendHandle(ImDrawList* draw,const Graph& graph,int index,const std::vector<RoutedWire>& routes,
@@ -3563,7 +3572,7 @@ int drawWireBendHandle(ImDrawList* draw,const Graph& graph,int index,const std::
     const auto point=routes[candidate].bendPoint;
     const bool hit=available&&showing&&distanceSquared(io.MousePos,point)<=12*12;
     const auto& route=routes[candidate];const auto& link=graph.links[candidate];
-    const auto type=definition(graph.nodes[route.from].kind).outputs[link.fromPort].type;
+    const auto type=ZhCN::node(graph.nodes[route.from].kind).outputs[link.fromPort].type;
     const float fade=editor.bendHandleFade;const float radius=dragging?6.5f:5.5f;
     draw->AddCircleFilled(point,radius+2,IM_COL32(12,15,19,static_cast<int>(160*fade)),12);
     draw->AddCircleFilled(point,radius,IM_COL32(30,35,41,static_cast<int>(255*fade)),12);
@@ -3582,18 +3591,18 @@ void wireInspector(Graph& graph,int index,ImVec2 origin)
     {
         const auto& route=routes[position];const auto pointer=screenPoint(graph,origin,editor.catalogPosition.x,editor.catalogPosition.y);
         const float distance=nearestPathDistance(route.path,pointer);
-        ImGui::TextDisabled("Connection");
-        if(ImGui::MenuItem("Cut connection","Double-click"))
+        ImGui::TextDisabled("连接");
+        if(ImGui::MenuItem("断开连接","双击"))
         {
             queueCutAnimation(graph,index,*found,route,wirePosition(route.path,distance));
             remember();graph.links.erase(graph.links.begin()+position);edited();ImGui::CloseCurrentPopup();
         }
-        else if(ImGui::MenuItem("Insert reroute"))
+        else if(ImGui::MenuItem("插入转接点"))
         {
             const auto split=static_cast<std::size_t>(std::upper_bound(route.tieDistances.begin(),route.tieDistances.end(),distance)-route.tieDistances.begin());
             insertReroute(graph,position,editor.catalogPosition,index,split);ImGui::CloseCurrentPopup();
         }
-        else if(ImGui::MenuItem("Reset bend","Alt+click center",false,!sameBend(found->bend,WireBend{})))
+        else if(ImGui::MenuItem("重置弯曲","Alt + 点击中点",false,!sameBend(found->bend,WireBend{})))
         {resetWireBend(*found);ImGui::CloseCurrentPopup();}
     }
     ImGui::EndPopup();
@@ -3602,9 +3611,9 @@ void propertiesPanel(Graph& graph,int index,ImVec2 position,ImVec2 size)
 {
     ImGui::SetNextWindowPos(position,ImGuiCond_Always);ImGui::SetNextWindowSize(size,ImGuiCond_Always);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,7);
-    ImGui::Begin("Node information###node_properties",nullptr,ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoSavedSettings);
+    ImGui::Begin("节点信息###node_properties",nullptr,ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoSavedSettings);
     ImGui::PushID(index);
-    ImGui::TextDisabled("NODE INFORMATION");ImGui::SameLine();
+    ImGui::TextDisabled("节点信息");ImGui::SameLine();
     ImGui::SetCursorPosX(ImGui::GetWindowWidth()-ImGui::GetStyle().WindowPadding.x-24);
     if(ImGui::SmallButton("x##close"))editor.inspectorOpen=false;
     const int id=editor.selected[index];Node* node=findNode(graph,id);
@@ -3612,36 +3621,36 @@ void propertiesPanel(Graph& graph,int index,ImVec2 position,ImVec2 size)
     {
         if(editor.inspectedGraph!=index||editor.inspectedNode!=id)
         {editor.inspectedGraph=index;editor.inspectedNode=id;}
-        const auto& def=definition(node->kind);
+        const auto& def=ZhCN::node(node->kind);
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(Cyan),"%s",def.title);ImGui::SameLine();ImGui::TextDisabled("#%d",id);
         const bool fresh=telemetryFresh(index,std::chrono::steady_clock::now());
         const auto* value=nodeValue(index,id,fresh);
         const auto liveText=valueText(value);
         if(!liveText.empty())ImGui::TextColored(ImVec4(0.58f,0.78f,0.9f,1),"%s",liveText.c_str());
-        if(value&&!value->error.empty())ImGui::TextWrapped("%s",value->error.c_str());
+        if(value&&!value->error.empty())ImGui::TextWrapped("%s",ZhCN::text(value->error.c_str()));
         ImGui::PushTextWrapPos(0);ImGui::TextDisabled("%s",def.description);ImGui::PopTextWrapPos();
         ImGui::Separator();
-        ImGui::TextDisabled("%s",node->disabled?"Disabled":node->bypassed?"Bypassed":"Enabled");
-        ImGui::Text("Inputs: %zu  |  Outputs: %zu",def.inputs.size(),def.outputs.size());
-        ImGui::TextWrapped("Edit settings directly inside the expanded node.");
+        ImGui::TextDisabled("%s",node->disabled?"已禁用":node->bypassed?"已旁路":"已启用");
+        ImGui::Text("输入 %zu / 输出 %zu",def.inputs.size(),def.outputs.size());
+        ImGui::TextWrapped("请在展开的节点内直接编辑设置。");
         if(node->kind==NodeKind::CollectDataset||node->kind==NodeKind::DatasetOutput)
         {
             const int key=index*NodeKeyStride+node->id;
             const auto state=cvm::GetDataCollectionNodeUiState(key);
-            ImGui::Separator();ImGui::TextDisabled("RECORDING");
-            ImGui::Text("Observed frames: %llu",static_cast<unsigned long long>(state.observed_frame_count));
-            ImGui::Text("Save attempts: %llu",static_cast<unsigned long long>(state.attempted_sample_count));
-            ImGui::Text("Images: %llu | Labels: %llu",static_cast<unsigned long long>(state.saved_image_count),static_cast<unsigned long long>(state.saved_label_count));
+            ImGui::Separator();ImGui::TextDisabled("录制");
+            ImGui::Text("已观测帧数：%llu",static_cast<unsigned long long>(state.observed_frame_count));
+            ImGui::Text("尝试保存次数：%llu",static_cast<unsigned long long>(state.attempted_sample_count));
+            ImGui::Text("图片 %llu / 标签 %llu",static_cast<unsigned long long>(state.saved_image_count),static_cast<unsigned long long>(state.saved_label_count));
             if(!state.status.empty())ImGui::TextWrapped("%s",state.status.c_str());
             if(!state.resolved_output_dir.empty())
             {
                 ImGui::TextWrapped("%s",state.resolved_output_dir.c_str());
-                if(ImGui::Button("Copy folder path"))ImGui::SetClipboardText(state.resolved_output_dir.c_str());
+                if(ImGui::Button("复制目录路径"))ImGui::SetClipboardText(state.resolved_output_dir.c_str());
             }
-            if(ImGui::Button("Reset counters"))cvm::ResetDataCollectionNodeCounters(key);
+            if(ImGui::Button("重置计数"))cvm::ResetDataCollectionNodeCounters(key);
         }
     }
-    else ImGui::TextWrapped("Select a node to inspect its live data and description.");
+    else ImGui::TextWrapped("选择节点查看实时数据及说明。");
     ImGui::PopID();ImGui::End();ImGui::PopStyleVar();
 }
 void groupInspector(Graph& graph,int tab)
@@ -3649,17 +3658,17 @@ void groupInspector(Graph& graph,int tab)
     if (!beginEditorPopup("group_inspector")) return;
     Group* group=findGroup(graph,editor.selectedGroup[tab]);
     if (!group) {ImGui::EndPopup();return;}
-    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(group->color),"Group");
+    ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(group->color),"分组");
     ImGui::SetNextItemWidth(280);
-    if (ImGui::InputText("Title",editor.groupTitle,sizeof(editor.groupTitle)))
+    if (ImGui::InputText("标题",editor.groupTitle,sizeof(editor.groupTitle)))
     {remember();group->title=editor.groupTitle;edited(false);}
     group=findGroup(graph,editor.selectedGroup[tab]);
     if(!group){ImGui::EndPopup();return;}
     ImVec4 color=ImGui::ColorConvertU32ToFloat4(group->color);
-    if (ImGui::ColorEdit3("Color",&color.x))
+    if (ImGui::ColorEdit3("颜色",&color.x))
     {remember();color.w=1;group->color=ImGui::ColorConvertFloat4ToU32(color);edited(false);}
-    ImGui::TextDisabled("%zu nodes | Drag the header to move the group",static_cast<std::size_t>(std::count_if(graph.nodes.begin(),graph.nodes.end(),[&](const Node& node){return nodeInGroupTree(graph,*group,node);})));
-    if (ImGui::Button("Select members"))
+    ImGui::TextDisabled("%zu 个节点，拖动标题栏移动分组",static_cast<std::size_t>(std::count_if(graph.nodes.begin(),graph.nodes.end(),[&](const Node& node){return nodeInGroupTree(graph,*group,node);})));
+    if (ImGui::Button("选择组内节点"))
     {
         clearSelection(tab);for(const auto& node:graph.nodes)if(nodeInGroupTree(graph,*group,node))editor.selection[tab].push_back(node.id);
         for(const auto& tie:graph.ties)if(tieInGroup(graph,tie.id,*group))editor.tieSelection[tab].push_back(tie.id);
@@ -3667,7 +3676,7 @@ void groupInspector(Graph& graph,int tab)
         if(!editor.selection[tab].empty())editor.selected[tab]=editor.selection[tab].back();ImGui::CloseCurrentPopup();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Ungroup"))
+    if (ImGui::Button("取消分组"))
     {
         const int id=group->id;remember();
         graph.groups.erase(std::remove_if(graph.groups.begin(),graph.groups.end(),[id](const Group& g) {return g.id==id;}),graph.groups.end());
@@ -3681,14 +3690,14 @@ void tieInspector(Graph& graph,int tab)
     auto* tie=findTie(graph,editor.selectedTie[tab]);
     if(tie)
     {
-        ImGui::TextDisabled("Wire tie | %d wires",tieWireCount(graph,tie->id));
+        ImGui::TextDisabled("线束含 %d 条连线",tieWireCount(graph,tie->id));
         float angle=tie->angle;
-        if(ImGui::SliderFloat("Angle",&angle,-180,180,"%.0f deg")){rememberParameterChange();tie->angle=snapAngle(angle);edited(false);}
-        if(ImGui::MenuItem("Rotate 15 degrees")){remember();tie->angle=normalizedAngle(tie->angle+15);edited(false);}
-        if(ImGui::MenuItem("Reset rotation")){remember();tie->angle=0;edited(false);}
-        if(ImGui::MenuItem("Frame selection","F"))frameSelection(graph,tab,editor.canvasSize[tab],true);
+        if(ImGui::SliderFloat("角度",&angle,-180,180,"%.0f 度")){rememberParameterChange();tie->angle=snapAngle(angle);edited(false);}
+        if(ImGui::MenuItem("旋转 15 度")){remember();tie->angle=normalizedAngle(tie->angle+15);edited(false);}
+        if(ImGui::MenuItem("重置旋转")){remember();tie->angle=0;edited(false);}
+        if(ImGui::MenuItem("聚焦所选内容","F"))frameSelection(graph,tab,editor.canvasSize[tab],true);
         ImGui::Separator();
-        if(ImGui::MenuItem("Remove tie","Delete")){const int id=tie->id;remember();detachTie(graph,id);edited(false);}
+        if(ImGui::MenuItem("移除线束","Delete")){const int id=tie->id;remember();detachTie(graph,id);edited(false);}
     }
     ImGui::EndPopup();
 }
@@ -3800,38 +3809,38 @@ void shortcutsPopup()
 {
     ImGui::SetNextWindowSize(ImVec2(570,560),ImGuiCond_Appearing);
     if(!beginEditorPopup("graph_shortcuts"))return;
-    ImGui::TextUnformatted("Keyboard and mouse");ImGui::Separator();
+    ImGui::TextUnformatted("键盘和鼠标");ImGui::Separator();
     ImGui::BeginChild("shortcut_rows",ImVec2(0,-40));
-    ImGui::TextUnformatted("Signal colors");
+    ImGui::TextUnformatted("信号颜色");
     if(ImGui::BeginTable("signal_colors",3))
     {
         for(const auto type:{ValueType::Boolean,ValueType::Float,ValueType::Integer,ValueType::Point,ValueType::Detections,
             ValueType::Target,ValueType::Movement,ValueType::Frame,ValueType::Depth,ValueType::Mask,ValueType::String,ValueType::Monitor,ValueType::Monitors,ValueType::OverlayStyle,ValueType::LabelOptions,ValueType::Motion,ValueType::Calibration,ValueType::Points,ValueType::Drawing,ValueType::DrawingStyle})
         {
             ImGui::TableNextColumn();ImGui::PushStyleColor(ImGuiCol_Text,pinColor(type));
-            ImGui::TextWrapped("%s",typeName(type));ImGui::PopStyleColor();
+            ImGui::TextWrapped("%s",ZhCN::text(typeName(type)));ImGui::PopStyleColor();
         }
         ImGui::EndTable();
     }
-    ImGui::TextWrapped("Int connects to Float without precision loss. Use Float to Int to choose rounding.");ImGui::Separator();
+    ImGui::TextWrapped("整数可直接连接到浮点数。反向转换时，用「浮点转整数」指定舍入方式。");ImGui::Separator();
     const std::pair<const char*,const char*> rows[]={
-        {"LMB drag","Move freely; outline previews grid placement on release"},{"Empty canvas + LMB / MMB","Pan the graph"},{"Wire center + LMB drag","Horizontal: roundness; vertical: twist; Shift: fine"},{"Alt + click wire center","Reset bend; RMB / Esc cancels a bend drag"},{"Selected card edge / corner","Resize on the grid; RMB / Esc cancels"},{"RMB click / drag","Context menu / box selection"},{"Shift + RMB drag","Add to selection"},{"MMB drag / Wheel","Pan / zoom around cursor"},
-        {"Shift+A / Ctrl+Space","Open node library; type to search"},{"Up / Down in search","Select a result; Down with no query browses all"},{"Tab / Enter in search","Add selected node; Esc closes the search"},{"?","Show this reference"},{"G","Move selected items with the cursor"},{"Shift+D","Duplicate and move selected nodes"},
-        {"Enter / LMB","Confirm keyboard move"},{"Esc / RMB","Cancel move or unfinished connection"},{"A / Ctrl+A","Select all nodes and ties"},{"Alt+A","Deselect all"},{"Ctrl+I","Invert selection"},
-        {"B","Box select with the next LMB drag"},{"Alt+L","Arrange graph by connections"},{"Home","Frame the whole graph"},{"F / Numpad .","Frame selection"},{"Arrow keys","Move selection by one grid cell"},
-        {"Tab / Shift+Tab","Focus ports; move to the next / previous node"},{"Up / Down; Home / End","Choose a focused node's port"},{"Left / Right","Follow upstream / downstream from a focused port"},
-        {"Enter / Space on port","Start or complete a connection"},{"Delete / Backspace on port","Disconnect port; preserve the node"},
-        {"Ctrl+C / X / V","Copy / cut / paste selection"},{"Ctrl+D","Duplicate selection one grid cell away"},{"Ctrl+Z / Ctrl+Y","Undo / redo (Ctrl+Shift+Z also redoes)"},
-        {"Ctrl+B","Bypass selected processing nodes"},{"Ctrl+M","Disable / enable selected nodes"},{"Ctrl+G","Group selected nodes"},{"Space","Collapse / expand selection"},
-        {"Enter / Double-click node","Open node information"},{"X / Delete","Delete selection"},{"Z + LMB drag","Tie crossed wires"},{"Ctrl+RMB drag","Cut crossed connections"},
-        {"Shift + tie drag","Rotate tie in 15-degree steps"},{"Double-click empty canvas","Add a reroute; first wire chooses its type"},{"Double-click wire","Cut connection"},{"Alt+click port","Disconnect port"},{"Ctrl+S","Flush automatic saving now"}};
+        {"左键拖动","自由移动，松开时按轮廓预览对齐网格"},{"空白处左键或中键","平移画布"},{"左键拖动连线中点","水平调整圆度，垂直调整扭曲，Shift 微调"},{"Alt + 点击连线中点","重置弯曲，右键或 Esc 取消拖动"},{"选中卡片的边缘或角","按网格调整大小，右键或 Esc 取消"},{"右键点击或拖动","打开菜单或框选"},{"Shift + 右键拖动","追加选择"},{"中键拖动或滚轮","平移或以鼠标为中心缩放"},
+        {"Shift+A / Ctrl+Space","打开节点库，输入文字搜索"},{"搜索时按上下键","选择结果，搜索框为空时按下键浏览全部"},{"搜索时按 Tab 或 Enter","添加选中节点，Esc 关闭搜索"},{"?","显示此帮助"},{"G","所选项跟随鼠标移动"},{"Shift+D","复制并移动所选节点"},
+        {"回车或左键","确认键盘移动"},{"Esc 或右键","取消移动或未完成的连接"},{"A / Ctrl+A","全选节点和线束"},{"Alt+A","取消全选"},{"Ctrl+I","反选"},
+        {"B","下次左键拖动时框选"},{"Alt+L","按连接关系整理布局"},{"Home","显示完整工作流"},{"F / Numpad .","聚焦所选内容"},{"方向键","移动所选项一格"},
+        {"Tab / Shift+Tab","聚焦端口，切换到下一个或上一个节点"},{"上下键、Home 或 End","选择当前节点的端口"},{"左右键","沿当前端口前往上游或下游"},
+        {"端口上按回车或空格","开始或完成连接"},{"端口上按 Delete 或退格键","断开端口，保留节点"},
+        {"Ctrl+C / X / V","复制、剪切或粘贴所选内容"},{"Ctrl+D","在相邻网格创建副本"},{"Ctrl+Z / Ctrl+Y","撤销或重做（Ctrl+Shift+Z 也可重做）"},
+        {"Ctrl+B","旁路所选处理节点"},{"Ctrl+M","禁用或启用所选节点"},{"Ctrl+G","所选节点分组"},{"Space","折叠或展开所选项"},
+        {"回车或双击节点","打开节点信息"},{"X / Delete","删除所选内容"},{"Z + 左键拖动","捆扎划过的连线"},{"Ctrl + 右键拖动","切断划过的连线"},
+        {"Shift + 拖动线束","每次旋转线束 15 度"},{"双击画布空白处","添加转接点，由第一条连线确定类型"},{"双击连线","断开连接"},{"Alt + 点击端口","断开端口"},{"Ctrl+S","立即保存"}};
     if(ImGui::BeginTable("shortcuts",2,ImGuiTableFlags_RowBg))
     {
-        ImGui::TableSetupColumn("Shortcut",ImGuiTableColumnFlags_WidthFixed,178);
+        ImGui::TableSetupColumn("快捷键",ImGuiTableColumnFlags_WidthFixed,178);
         for(const auto& row:rows){ImGui::TableNextRow();ImGui::TableNextColumn();ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(Cyan),"%s",row.first);ImGui::TableNextColumn();ImGui::TextWrapped("%s",row.second);}
         ImGui::EndTable();
     }
-    ImGui::EndChild();if(ImGui::Button("Close"))ImGui::CloseCurrentPopup();ImGui::EndPopup();
+    ImGui::EndChild();if(ImGui::Button("关闭"))ImGui::CloseCurrentPopup();ImGui::EndPopup();
 }
 constexpr ImU32 SnapPreviewFill=IM_COL32(72,190,228,30);
 void drawLayoutSnapPreview(ImDrawList* draw,const Graph& graph,ImVec2 origin,ImVec2 end)
@@ -3940,7 +3949,7 @@ void canvas(Graph& graph, int index)
                 if(const auto* value=nodeValue(index,it->id,telemetryFresh(index,std::chrono::steady_clock::now()));value&&value->preview&&value->preview->width==0)previewHovered=it->id;
             if(!compactNode(graph,*it)&&!reroute(it->kind)&&graph.zoom>=0.55f)
             {
-                const auto& inputs=definition(it->kind).inputs;std::uint64_t connected=0;
+                const auto& inputs=ZhCN::node(it->kind).inputs;std::uint64_t connected=0;
                 for(const auto& link:graph.links)if(link.toNode==it->id)connected|=std::uint64_t{1}<<link.toPort;
                 const float font=ImGui::GetFontSize()*graph.zoom;
                 for(std::size_t pin=0;pin<inputs.size();++pin)
@@ -3966,7 +3975,7 @@ void canvas(Graph& graph, int index)
         for(const auto& node:graph.nodes)
             for(int side=0;side<2;++side)
             {
-                const auto& pins=side?definition(node.kind).outputs:definition(node.kind).inputs;
+                const auto& pins=side?ZhCN::node(node.kind).outputs:definition(node.kind).inputs;
                 for(std::size_t pin=0;pin<pins.size();++pin)
                     if((side||Layout::inputVisible(node,pin))&&distanceSquared(portPoint(graph,origin,node,side!=0,static_cast<int>(pin)),io.MousePos)<std::pow(std::max(7.0f,8*graph.zoom),2))settingsPortPriority=true;
             }
@@ -4063,12 +4072,12 @@ void canvas(Graph& graph, int index)
             const auto& caption=groupOverviewCaption(*cached,group,graph.zoom,ImGui::GetFont(),ImGui::GetFontSize());
             cached->bounds=ImRect(ImVec2(p.x,p.y-caption.extent.y-10),ImVec2(p.x+caption.extent.x+8,p.y-4));
             overLabel=hovered&&cached->bounds.Contains(io.MousePos);
-            if(overLabel&&!leftGesture&&!editor.rightGesture)ImGui::SetTooltip("%s\nDrag to move the group",group.title.c_str());
+            if(overLabel&&!leftGesture&&!editor.rightGesture)ImGui::SetTooltip("%s\n拖动以移动分组",ZhCN::group(group.title.c_str()));
         }
         else
         {
             const ImVec4 clip(p.x+10*graph.zoom,p.y,q.x-12*graph.zoom,p.y+28*graph.zoom);
-            draw->AddText(ImGui::GetFont(),ImGui::GetFontSize()*graph.zoom,add(p,ImVec2(10*graph.zoom,5*graph.zoom)),rgb|IM_COL32(0,0,0,235),group.title.c_str(),nullptr,0,&clip);
+            draw->AddText(ImGui::GetFont(),ImGui::GetFontSize()*graph.zoom,add(p,ImVec2(10*graph.zoom,5*graph.zoom)),rgb|IM_COL32(0,0,0,235),ZhCN::group(group.title.c_str()),nullptr,0,&clip);
         }
         draw->AddLine(ImVec2(q.x-12*graph.zoom,q.y-4*graph.zoom),ImVec2(q.x-4*graph.zoom,q.y-12*graph.zoom),rgb|IM_COL32(0,0,0,190),1.5f);
         const bool overHeader=overLabel||(hovered&&contains(io.MousePos,p,ImVec2(q.x,p.y+28*graph.zoom)));
@@ -4091,7 +4100,7 @@ void canvas(Graph& graph, int index)
         const auto& route=routes[linkIndex];if(route.path.empty())continue;
         if(route.maximum.x<origin.x-8||route.maximum.y<origin.y-8||route.minimum.x>end.x+8||route.minimum.y>end.y+8)continue;
         const Node* from=&graph.nodes[route.from];const Node* to=&graph.nodes[route.to];
-        const auto& outputs = definition(from->kind).outputs;
+        const auto& outputs = ZhCN::node(from->kind).outputs;
         if (link.fromPort < 0 || static_cast<size_t>(link.fromPort) >= outputs.size()) continue;
         const auto* sourceSample=nodeSample(index,from->id,fresh);
         const Value* value = sourceSample?&sourceSample->value:nullptr;
@@ -4157,12 +4166,12 @@ void canvas(Graph& graph, int index)
     Editor::PortFocus magneticPort;float magneticDistance=std::numeric_limits<float>::max();
     const auto* wireAnchor=editor.wireNode&&!editor.keyboardWire?findNode(graph,editor.wireNode):nullptr;
     const bool looseAnchor=wireAnchor&&looseReroute(graph,*wireAnchor);
-    const auto anchorType=wireAnchor?(editor.wireOutput?definition(wireAnchor->kind).outputs[editor.wirePort].type:definition(wireAnchor->kind).inputs[editor.wirePort].type):ValueType::Float;
+    const auto anchorType=wireAnchor?(editor.wireOutput?ZhCN::node(wireAnchor->kind).outputs[editor.wirePort].type:definition(wireAnchor->kind).inputs[editor.wirePort].type):ValueType::Float;
     const float magneticRadius=std::clamp(22.0f*std::sqrt(graph.zoom),18.0f,28.0f);
     for (std::size_t nodeIndex=0;nodeIndex<graph.nodes.size();++nodeIndex)
     {
         const auto& node=graph.nodes[nodeIndex];
-        const auto& def = definition(node.kind);
+        const auto& def = ZhCN::node(node.kind);
         const ImVec2 p = screenPoint(graph,origin,node.x,node.y);
         const ImVec2 q = add(p,ImVec2(cardWidth(node)*graph.zoom,renderHeight(graph,node)*graph.zoom));
         if (q.x+8 < origin.x || q.y+8 < origin.y || p.x-8 > end.x || p.y-8 > end.y) continue;
@@ -4219,7 +4228,7 @@ void canvas(Graph& graph, int index)
             {
                 const ImVec2 badge(q.x-55*graph.zoom,p.y+7*graph.zoom);
                 draw->AddRectFilled(add(badge,ImVec2(-3*graph.zoom,-2*graph.zoom)),ImVec2(q.x-5*graph.zoom,p.y+23*graph.zoom),IM_COL32(123,95,42,95),3*graph.zoom);
-                draw->AddText(ImGui::GetFont(),font*0.65f,badge,node.disabled?IM_COL32(165,174,188,255):IM_COL32(223,190,132,255),node.disabled?"DISABLED":"BYPASS");
+                draw->AddText(ImGui::GetFont(),font*0.65f,badge,node.disabled?IM_COL32(165,174,188,255):IM_COL32(223,190,132,255),node.disabled?"已禁用":"旁路");
             }
         }
         for (int side = 0; side < 2; ++side)
@@ -4323,8 +4332,8 @@ void canvas(Graph& graph, int index)
             }
             else
             {
-                const char* label=node.disabled?"Disabled":node.bypassed?"Bypassed":!requested?"Preview paused":
-                    value&&!value->error.empty()?"Preview unavailable":(geometry.connections[nodeIndex][0]&14)==0?"Connect any data":"Waiting for data";
+                const char* label=node.disabled?"已禁用":node.bypassed?"已旁路":!requested?"预览已暂停":
+                    value&&!value->error.empty()?"预览不可用":(geometry.connections[nodeIndex][0]&14)==0?"连接任意数据":"等待数据";
                 const auto size=ImGui::GetFont()->CalcTextSizeA(font,10000,0,label);
                 draw->AddText(ImGui::GetFont(),font,add(panel.GetCenter(),multiply(size,-0.5f)),IM_COL32(137,146,159,255),label);
             }
@@ -4340,8 +4349,8 @@ void canvas(Graph& graph, int index)
         }
         else if (overBody)
         {
-            if(isReroute)ImGui::SetTooltip("%s%s%s\nDrag the point to move. Drag a side handle to connect.\nDrop a wire on the point to connect.",looseReroute(graph,node)?"Reroute | First wire chooses the type":def.title,text.empty()?"":"  |  ",text.c_str());
-            else ImGui::SetTooltip("%s%s%s%s",def.title,node.disabled?"  [DISABLED]":node.bypassed?"  [BYPASS]":"",text.empty()?"":"\n",text.c_str());
+            if(isReroute)ImGui::SetTooltip("%s%s%s\n拖动转接点移动，拖动两侧端口连接。\n将连线放在转接点上即可连接。",looseReroute(graph,node)?"转接点，由第一条连线确定类型":def.title,text.empty()?"":"  |  ",text.c_str());
+            else ImGui::SetTooltip("%s%s%s%s",def.title,node.disabled?"  [已禁用]":node.bypassed?"  [旁路]":"",text.empty()?"":"\n",text.c_str());
         }
         if(hovered&&settingsHovered!=node.id&&hoverNode==node.id&&hoverPort<0&&contains(io.MousePos,p,q)&&value&&
             (!value->error.empty()||value->type==ValueType::Target||value->type==ValueType::Detections||
@@ -4380,7 +4389,7 @@ void canvas(Graph& graph, int index)
     {
         hoverNode=nearestPortNode;hoverPort=nearestPort;hoverOutput=nearestPortOutput;hoverCollapse=0;
         const auto* node=findNode(graph,hoverNode);
-        const auto& pin=hoverOutput?definition(node->kind).outputs[hoverPort]:definition(node->kind).inputs[hoverPort];
+        const auto& pin=hoverOutput?ZhCN::node(node->kind).outputs[hoverPort]:definition(node->kind).inputs[hoverPort];
         const auto pos=portPoint(graph,origin,*node,hoverOutput,hoverPort);
         draw->AddCircle(pos,std::max(6.0f,6*graph.zoom),pinColor(pin.type),0,1.5f);
         if(!editor.wireNode)
@@ -4388,28 +4397,28 @@ void canvas(Graph& graph, int index)
             const auto nodeIndex=static_cast<std::size_t>(node-graph.nodes.data());
             if(!hoverOutput&&(geometry.connections[nodeIndex][0]&(std::uint64_t{1}<<hoverPort))==0)
                 inputDefaultTooltip(pin,inputDefault(geometry.displays[nodeIndex],*node,hoverPort,geometry.connections[nodeIndex][0]),!compactNode(graph,*node)&&graph.zoom>=0.55f&&editableInput(*node,hoverPort,geometry.connections[nodeIndex][0]));
-            else ImGui::SetTooltip("%s %s : %s\nDrag to connect. Alt+click to disconnect.",hoverOutput?"Output":"Input",pin.name,typeName(pin.type));
+            else ImGui::SetTooltip("%s %s：%s\n拖动连接，按住 Alt 点击断开。",hoverOutput?"输出":"输入",pin.name,ZhCN::text(typeName(pin.type)));
         }
     }
     if(hoverResizeNode&&!hoverCollapse&&hoverPort<0)
-    {hoverNode=hoverResizeNode;hoverGroup=hoverResizeGroup=hoverTie=0;ImGui::SetTooltip("Resize node | Drag an edge or corner\nRMB / Esc: cancel | Size menu: automatic or presets");}
+    {hoverNode=hoverResizeNode;hoverGroup=hoverResizeGroup=hoverTie=0;ImGui::SetTooltip("拖动边缘或角调整节点大小\n右键或 Esc 取消，尺寸菜单可选自动或预设");}
     else hoverResizeNode=hoverResizeEdges=0;
     if(hoverDefaultNode>=0&&hoverPort<0&&!hoverResizeNode&&!hoverCollapse&&!editor.wireNode&&!leftGesture&&!inlineActive&&hoverNode==graph.nodes[hoverDefaultNode].id)
     {
         const auto& node=graph.nodes[hoverDefaultNode];
-        inputDefaultTooltip(definition(node.kind).inputs[hoverDefaultPin],inputDefault(geometry.displays[hoverDefaultNode],node,hoverDefaultPin,geometry.connections[hoverDefaultNode][0]),graph.zoom>=0.55f&&editableInput(node,hoverDefaultPin,geometry.connections[hoverDefaultNode][0]));
+        inputDefaultTooltip(ZhCN::node(node.kind).inputs[hoverDefaultPin],inputDefault(geometry.displays[hoverDefaultNode],node,hoverDefaultPin,geometry.connections[hoverDefaultNode][0]),graph.zoom>=0.55f&&editableInput(node,hoverDefaultPin,geometry.connections[hoverDefaultNode][0]));
     }
     if(editor.wireNode&&hoverNode!=editor.wireNode&&hoverNode&&hoverPort<0)
         if(const auto* node=findNode(graph,hoverNode);node&&reroute(node->kind))
         {hoverPort=0;hoverOutput=!editor.wireOutput;}
     if(const auto* focused=findNode(graph,editor.portFocus[index].node))
     {
-        const auto port=editor.portFocus[index];const auto& pins=port.output?definition(focused->kind).outputs:definition(focused->kind).inputs;
+        const auto port=editor.portFocus[index];const auto& pins=port.output?ZhCN::node(focused->kind).outputs:definition(focused->kind).inputs;
         if(port.port>=0&&static_cast<std::size_t>(port.port)<pins.size())
         {
             const auto point=reroute(focused->kind)?rerouteCenter(graph,origin,*focused):portPoint(graph,origin,*focused,port.output,port.port);
             draw->AddCircle(point,8,Cyan,0,1.7f);
-            const std::string label=std::string(port.output?"Out: ":"In: ")+pins[port.port].name;
+            const std::string label=std::string(port.output?"输出：":"输入：")+pins[port.port].name;
             const auto text=add(point,ImVec2(12,-26)),extent=ImGui::CalcTextSize(label.c_str());
             draw->AddRectFilled(add(text,ImVec2(-4,-2)),add(text,add(extent,ImVec2(4,2))),IM_COL32(24,28,34,240),3);
             draw->AddText(text,Cyan,label.c_str());
@@ -4420,12 +4429,12 @@ void canvas(Graph& graph, int index)
     if(hoverBend>=0)hoverLink=hoverBend;
     const bool tieTool=editor.tieMode||(!io.KeyCtrl&&!io.WantTextInput&&ImGui::IsKeyDown(ImGuiKey_Z));
     if(hoverTie&&!leftGesture&&!editor.rightGesture)
-        ImGui::SetTooltip("Wire tie | %d wires\nLMB: move | Shift+LMB: rotate | RMB: actions\nDouble-click or Delete: remove the tie",tieWireCount(graph,hoverTie));
+        ImGui::SetTooltip("线束含 %d 条连线\n左键移动，Shift + 左键旋转，右键打开菜单\n双击或 Delete 移除线束",tieWireCount(graph,hoverTie));
     bool cutByDoubleClick=false;
     if (hovered && !leftGesture && !editor.rightGesture && !tieTool && editor.panButton<0 && !ImGui::IsMouseDown(ImGuiMouseButton_Right) && !hoverNode && !hoverTie && !hoverGroup && !hoverResizeGroup && hoverLink>=0)
     {
-        if(hoverBend>=0)ImGui::SetTooltip("Drag center: horizontal roundness / vertical twist\nShift+drag: fine | Alt+click: reset | RMB: actions\nDouble-click: cut connection");
-        else ImGui::SetTooltip("Drag the center handle to bend | Double-click to cut");
+        if(hoverBend>=0)ImGui::SetTooltip("拖动中点，水平调整圆度，垂直调整扭曲\nShift 微调，Alt + 点击重置，右键打开菜单\n双击断开连接");
+        else ImGui::SetTooltip("拖动中点弯曲连线，双击断开");
         if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
         {
             const auto& route=routes[hoverLink];const auto at=nearestPathDistance(route.path,io.MousePos);
@@ -4589,11 +4598,11 @@ void canvas(Graph& graph, int index)
     }
     if(editor.resizeNode)
     {
-        if(const auto* node=findNode(graph,editor.resizeNode))ImGui::SetTooltip("%.0f x %.0f | RMB / Esc: cancel",cardWidth(*node),Layout::height(*node,true));
+        if(const auto* node=findNode(graph,editor.resizeNode))ImGui::SetTooltip("%.0f x %.0f，右键或 Esc 取消",cardWidth(*node),Layout::height(*node,true));
     }
     if(editor.keyboardMove)
     {
-        ImGui::SetTooltip("Move selection | LMB / Enter: confirm | RMB / Esc: cancel");
+        ImGui::SetTooltip("移动所选项，左键或回车确认，右键或 Esc 取消");
         if(editor.confirmKeyboardMove)finishKeyboardMove(index,true);
     }
     if(editor.cutStroke&&(ImGui::IsMouseDown(ImGuiMouseButton_Right)||ImGui::IsMouseReleased(ImGuiMouseButton_Right)))
@@ -4601,7 +4610,7 @@ void canvas(Graph& graph, int index)
         collectWireHits(graph,routes,editor.cutLast,io.MousePos,editor.cutHits);editor.cutLast=io.MousePos;
         draw->AddLine(editor.cutStart,io.MousePos,IM_COL32(245,117,122,255),2);
         for(const auto& hit:editor.cutHits)draw->AddCircleFilled(hit.point,3,IM_COL32(245,117,122,255));
-        ImGui::SetTooltip("Release to cut %zu connections | Esc: cancel",editor.cutHits.size());
+        ImGui::SetTooltip("松开切断 %zu 条连接，Esc 取消",editor.cutHits.size());
         if(ImGui::IsKeyPressed(ImGuiKey_Escape))editor.cutStroke=false;
         else if(ImGui::IsMouseReleased(ImGuiMouseButton_Right))
         {
@@ -4633,8 +4642,8 @@ void canvas(Graph& graph, int index)
             collectWireHits(graph,routes,editor.tieLast,io.MousePos,editor.tieHits);editor.tieLast=io.MousePos;
             draw->AddLine(editor.tieStart,io.MousePos,editor.crossedTies.empty()?Cyan:IM_COL32(245,117,122,255),1.5f);
             for(const auto& hit:editor.tieHits)draw->AddCircleFilled(hit.point,3,Cyan);
-            if(editor.crossedTies.empty())ImGui::SetTooltip("Release to tie %zu wires | RMB or Esc cancels",editor.tieHits.size());
-            else ImGui::SetTooltip("Release to remove %zu ties; connections stay intact | RMB or Esc cancels",editor.crossedTies.size());
+            if(editor.crossedTies.empty())ImGui::SetTooltip("松开捆扎 %zu 条线，右键或 Esc 取消",editor.tieHits.size());
+            else ImGui::SetTooltip("松开移除 %zu 个线束并保留连接，右键或 Esc 取消",editor.crossedTies.size());
             if(ImGui::IsMouseReleased(ImGuiMouseButton_Left))
             {
                 if(!editor.crossedTies.empty())
@@ -4682,7 +4691,7 @@ void canvas(Graph& graph, int index)
                 feedback.target={targetNode,targetPort,targetOutput};
                 feedback.amount=1-(1-feedback.amount)*std::exp(-22*std::clamp(io.DeltaTime,0.0f,1.0f/15));
                 endpoint=add(io.MousePos,multiply(ImVec2(point.x-io.MousePos.x,point.y-io.MousePos.y),feedback.amount));
-                const auto& pin=targetOutput?definition(target->kind).outputs[targetPort]:definition(target->kind).inputs[targetPort];
+                const auto& pin=targetOutput?ZhCN::node(target->kind).outputs[targetPort]:definition(target->kind).inputs[targetPort];
                 const auto color=pinColor(pin.type);const auto rgb=color&0x00ffffff;
                 const float base=std::max(3.0f,4*graph.zoom),radius=base+(std::max(7.0f,6*graph.zoom)-base)*feedback.amount;
                 draw->AddCircleFilled(point,radius+5,rgb|IM_COL32(0,0,0,static_cast<int>(38*feedback.amount)),16);
@@ -4692,14 +4701,14 @@ void canvas(Graph& graph, int index)
             }
             else{feedback.target={};feedback.amount=0;}
             feedback.endpoint=endpoint;
-            const auto& anchorPins=editor.wireOutput?definition(node->kind).outputs:definition(node->kind).inputs;
+            const auto& anchorPins=editor.wireOutput?ZhCN::node(node->kind).outputs:definition(node->kind).inputs;
             auto type=anchorPins[editor.wirePort].type;
             if(compatible)type=connectionType(graph,candidate);
             const ImU32 color=compatible||connectionError.empty()?pinColor(type):IM_COL32(241,111,119,255);
             previewWire(draw,editor.wireOutput?pos:endpoint,editor.wireOutput?endpoint:pos,color);
-            if(compatible)ImGui::SetTooltip("Release to connect. RMB or Esc to cancel.");
-            else if(!connectionError.empty())ImGui::SetTooltip("%s",connectionError.c_str());
-            else if(hovered&&!hoverNode)ImGui::SetTooltip("Release to add a compatible node. RMB or Esc to cancel.");
+            if(compatible)ImGui::SetTooltip("松开完成连接，右键或 Esc 取消。");
+            else if(!connectionError.empty())ImGui::SetTooltip("%s",ZhCN::text(connectionError.c_str()));
+            else if(hovered&&!hoverNode)ImGui::SetTooltip("松开添加兼容节点，右键或 Esc 取消。");
         }
         if (!editor.keyboardWire&&ImGui::IsMouseReleased(ImGuiMouseButton_Left))
         {
@@ -4747,10 +4756,10 @@ void canvas(Graph& graph, int index)
         if(alpha>0)
         {
             const float wrap=std::max(60.0f,size.x-32);
-            const auto extent=ImGui::CalcTextSize(notice.c_str(),nullptr,false,wrap);
+            const auto extent=ImGui::CalcTextSize(ZhCN::text(notice.c_str()),nullptr,false,wrap);
             const ImVec2 at(origin.x+16,std::max(origin.y+12,end.y-extent.y-20));
             draw->AddRectFilled(ImVec2(origin.x+8,at.y-8),ImVec2(end.x-8,end.y-8),IM_COL32(33,36,42,static_cast<int>(245*alpha)),5);
-            draw->AddText(ImGui::GetFont(),ImGui::GetFontSize(),at,persistentError?IM_COL32(250,147,137,255):IM_COL32(177,198,216,static_cast<int>(255*alpha)),notice.c_str(),nullptr,wrap);
+            draw->AddText(ImGui::GetFont(),ImGui::GetFontSize(),at,persistentError?IM_COL32(250,147,137,255):IM_COL32(177,198,216,static_cast<int>(255*alpha)),ZhCN::text(notice.c_str()),nullptr,wrap);
         }
     }
     ImGui::PopClipRect();
@@ -4801,56 +4810,56 @@ void drawEditor(int index)
     const bool fullToolbar=toolbarWidth>=650,compactToolbar=toolbarWidth>=400;
     if(toolbarWidth>=212)
     {
-    if (toolButton("add","Add node",ToolIcon::Add))
+    if (toolButton("add","添加节点",ToolIcon::Add))
     { editor.catalogPosition=ImVec2((80-graph.panX)/graph.zoom,(60-graph.panY)/graph.zoom);editor.catalogWireNode=0;editor.catalogFocus=true;editor.search[0]=0;ImGui::OpenPopup("node_catalog"); }
     ImGui::SameLine();
     }
     if(compactToolbar)
     {
-    if(toolButton("inspect","Node information (Enter / double-click node)",ToolIcon::Inspect,true,editor.inspectorOpen))
+    if(toolButton("inspect","节点信息（回车或双击节点）",ToolIcon::Inspect,true,editor.inspectorOpen))
     {if(editor.inspectorOpen)editor.inspectorOpen=false;else openProperties(index);}
     ImGui::SameLine();
     }
     if(fullToolbar)
     {
-    if(toolButton("group","Group selected nodes (Ctrl+G)",ToolIcon::Group,hasSelection))groupSelection(graph,index);
+    if(toolButton("group","所选节点分组（Ctrl+G）",ToolIcon::Group,hasSelection))groupSelection(graph,index);
     ImGui::SameLine();
-    if(toolButton("tie","Tie wires: drag across connections (Z + drag)",ToolIcon::Tie,true,editor.tieMode))editor.tieMode=!editor.tieMode;
+    if(toolButton("tie","拖动划过连线以捆扎（Z + 拖动）",ToolIcon::Tie,true,editor.tieMode))editor.tieMode=!editor.tieMode;
     ImGui::SameLine();
-    if(toolButton("bypass","Toggle bypass (Ctrl+B)",ToolIcon::Bypass,bypassable))bypassSelection(graph,index);
+    if(toolButton("bypass","切换旁路（Ctrl+B）",ToolIcon::Bypass,bypassable))bypassSelection(graph,index);
     ImGui::SameLine();
-    if(toolButton("collapse","Collapse / expand selected nodes (Space)",ToolIcon::Collapse,hasSelection))collapseSelection(graph,index);
+    if(toolButton("collapse","折叠或展开所选节点（空格）",ToolIcon::Collapse,hasSelection))collapseSelection(graph,index);
     }
     if(compactToolbar)
     {
     if(fullToolbar)
     toolDivider();
-    if(toolButton("undo","Undo (Ctrl+Z)",ToolIcon::Undo,!editor.undo.empty()))history(false);
+    if(toolButton("undo","撤销（Ctrl+Z）",ToolIcon::Undo,!editor.undo.empty()))history(false);
     ImGui::SameLine();
-    if(toolButton("redo","Redo (Ctrl+Y / Ctrl+Shift+Z)",ToolIcon::Redo,!editor.redo.empty()))history(true);
+    if(toolButton("redo","重做（Ctrl+Y 或 Ctrl+Shift+Z）",ToolIcon::Redo,!editor.redo.empty()))history(true);
     toolDivider();
     if(fullToolbar)
     {
-    if(toolButton("arrange","Arrange graph by connections (Alt+L)\nSpace expanded cards, fit groups and keep settings. Undo restores positions.",ToolIcon::Arrange,!graph.nodes.empty()))arrangeGraph(graph,index);
+    if(toolButton("arrange","按连接关系整理布局（Alt+L）\n分隔展开的卡片并调整分组，保留设置。撤销可还原位置。",ToolIcon::Arrange,!graph.nodes.empty()))arrangeGraph(graph,index);
     ImGui::SameLine();
     }
-    if(toolButton("fit","Fit graph",ToolIcon::Fit)){editor.fit[index]=editor.autoFit[index]=true;}
+    if(toolButton("fit","适应画布",ToolIcon::Fit)){editor.fit[index]=editor.autoFit[index]=true;}
     ImGui::SameLine();
     }
     if(fullToolbar)
     {
     toolDivider();
-    if(toolButton("files","Import / export all graphs",ToolIcon::Files))ImGui::OpenPopup("graph_files");
+    if(toolButton("files","导入或导出全部工作流",ToolIcon::Files))ImGui::OpenPopup("graph_files");
     ImGui::SameLine();
-    if(toolButton("restore","Restore this starter graph",ToolIcon::Restore))ImGui::OpenPopup("restore_graph");
+    if(toolButton("restore","恢复当前工作流的初始布局",ToolIcon::Restore))ImGui::OpenPopup("restore_graph");
     ImGui::SameLine();
     }
-    if(toolButton("tools","Selection tools and keyboard shortcuts",ToolIcon::Tools))ImGui::OpenPopup("graph_tools");
+    if(toolButton("tools","选择工具和快捷键",ToolIcon::Tools))ImGui::OpenPopup("graph_tools");
     ImGui::SameLine();
     const float available=ImGui::GetContentRegionAvail().x;
     constexpr float rightControls=OverlayWindowControls::ReservedWidth+32;
     if(available>=rightControls)ImGui::SetCursorPosX(ImGui::GetCursorPosX()+available-rightControls);
-    if(toolButton("help","Keyboard and mouse reference (?)\nAll edits apply immediately and save automatically.",ToolIcon::Help))ImGui::OpenPopup("graph_shortcuts");
+    if(toolButton("help","键盘和鼠标帮助（?）\n所有修改立即生效并自动保存。",ToolIcon::Help))ImGui::OpenPopup("graph_shortcuts");
     ImGui::PopStyleVar();
     ImGui::EndDisabled();
     const char* toolbarPopup=nullptr;
@@ -4858,53 +4867,53 @@ void drawEditor(int index)
     {
         if(!fullToolbar)
         {
-            if(toolbarWidth<212&&ImGui::MenuItem("Add node","Shift+A"))
+            if(toolbarWidth<212&&ImGui::MenuItem("添加节点","Shift+A"))
             {editor.catalogPosition=ImVec2((80-graph.panX)/graph.zoom,(60-graph.panY)/graph.zoom);editor.catalogWireNode=0;editor.catalogFocus=true;editor.search[0]=0;toolbarPopup="node_catalog";}
             if(!compactToolbar)
             {
-                if(ImGui::MenuItem("Node information","Enter")){if(editor.inspectorOpen)editor.inspectorOpen=false;else openProperties(index);}
-                if(ImGui::MenuItem("Undo","Ctrl+Z",false,!editor.undo.empty()))history(false);
-                if(ImGui::MenuItem("Redo","Ctrl+Y",false,!editor.redo.empty()))history(true);
-                if(ImGui::MenuItem("Fit graph"))editor.fit[index]=editor.autoFit[index]=true;
+                if(ImGui::MenuItem("节点信息","Enter")){if(editor.inspectorOpen)editor.inspectorOpen=false;else openProperties(index);}
+                if(ImGui::MenuItem("撤销","Ctrl+Z",false,!editor.undo.empty()))history(false);
+                if(ImGui::MenuItem("重做","Ctrl+Y",false,!editor.redo.empty()))history(true);
+                if(ImGui::MenuItem("适应画布"))editor.fit[index]=editor.autoFit[index]=true;
             }
-            if(ImGui::MenuItem("Tie wires","Z + drag",editor.tieMode))editor.tieMode=!editor.tieMode;
-            if(ImGui::MenuItem("Import / export all graphs"))toolbarPopup="graph_files";
-            if(ImGui::MenuItem("Restore this starter graph"))toolbarPopup="restore_graph";
+            if(ImGui::MenuItem("捆扎连线","Z + drag",editor.tieMode))editor.tieMode=!editor.tieMode;
+            if(ImGui::MenuItem("导入或导出全部工作流"))toolbarPopup="graph_files";
+            if(ImGui::MenuItem("恢复当前工作流的初始布局"))toolbarPopup="restore_graph";
             ImGui::Separator();
         }
-        if(ImGui::MenuItem("Select all","Ctrl+A"))selectAll(graph,index);
-        if(ImGui::MenuItem("Copy selected","Ctrl+C",false,canCopySelection))copySelection(graph,index);
-        if(ImGui::MenuItem("Cut selected","Ctrl+X",false,canCopySelection))cutSelection(graph,index);
-        if(ImGui::MenuItem("Paste selection","Ctrl+V"))pasteSelection(graph,index);
-        if(ImGui::MenuItem("Duplicate selected","Ctrl+D",false,canCopySelection))duplicateSelection(graph,index);
-        if(ImGui::MenuItem("Frame selection","F",false,hasSelection||!editor.tieSelection[index].empty()||editor.selectedGroup[index]!=0))frameSelection(graph,index,editor.canvasSize[index],true);
-        if(ImGui::MenuItem("Arrange graph","Alt+L",false,!graph.nodes.empty()))arrangeGraph(graph,index);
-        if(ImGui::MenuItem("Group selected","Ctrl+G",false,hasSelection))groupSelection(graph,index);
-        if(ImGui::MenuItem("Bypass selected","Ctrl+B",false,bypassable))bypassSelection(graph,index);
-        if(ImGui::MenuItem("Disable / enable selected","Ctrl+M",false,hasSelection))disableSelection(graph,index);
-        if(ImGui::MenuItem("Keyboard and mouse","?"))editor.showShortcuts=true;
-        if(ImGui::MenuItem("Collapse / expand selected","Space",false,hasSelection))collapseSelection(graph,index);
+        if(ImGui::MenuItem("全选","Ctrl+A"))selectAll(graph,index);
+        if(ImGui::MenuItem("复制所选项","Ctrl+C",false,canCopySelection))copySelection(graph,index);
+        if(ImGui::MenuItem("剪切所选项","Ctrl+X",false,canCopySelection))cutSelection(graph,index);
+        if(ImGui::MenuItem("粘贴所选项","Ctrl+V"))pasteSelection(graph,index);
+        if(ImGui::MenuItem("创建所选项副本","Ctrl+D",false,canCopySelection))duplicateSelection(graph,index);
+        if(ImGui::MenuItem("聚焦所选内容","F",false,hasSelection||!editor.tieSelection[index].empty()||editor.selectedGroup[index]!=0))frameSelection(graph,index,editor.canvasSize[index],true);
+        if(ImGui::MenuItem("整理布局","Alt+L",false,!graph.nodes.empty()))arrangeGraph(graph,index);
+        if(ImGui::MenuItem("所选项分组","Ctrl+G",false,hasSelection))groupSelection(graph,index);
+        if(ImGui::MenuItem("旁路所选项","Ctrl+B",false,bypassable))bypassSelection(graph,index);
+        if(ImGui::MenuItem("禁用或启用所选项","Ctrl+M",false,hasSelection))disableSelection(graph,index);
+        if(ImGui::MenuItem("键盘和鼠标","?"))editor.showShortcuts=true;
+        if(ImGui::MenuItem("折叠或展开所选项","Space",false,hasSelection))collapseSelection(graph,index);
         ImGui::Separator();
-        ImGui::TextDisabled("Node detail");
-        if(ImGui::MenuItem("Automatic with zoom",nullptr,editor.viewMode==0))editor.viewMode=0;
-        if(ImGui::MenuItem("Detailed",nullptr,editor.viewMode==1))editor.viewMode=1;
-        if(ImGui::MenuItem("Compact",nullptr,editor.viewMode==2))editor.viewMode=2;
+        ImGui::TextDisabled("节点显示方式");
+        if(ImGui::MenuItem("随缩放自动调整",nullptr,editor.viewMode==0))editor.viewMode=0;
+        if(ImGui::MenuItem("详细",nullptr,editor.viewMode==1))editor.viewMode=1;
+        if(ImGui::MenuItem("紧凑",nullptr,editor.viewMode==2))editor.viewMode=2;
         ImGui::Separator();
-        if(ImGui::MenuItem("Delete selection","Delete",false,hasSelection||!editor.tieSelection[index].empty()||editor.selectedGroup[index]!=0))deleteSelection(graph,index);
+        if(ImGui::MenuItem("删除所选内容","Delete",false,hasSelection||!editor.tieSelection[index].empty()||editor.selectedGroup[index]!=0))deleteSelection(graph,index);
         ImGui::EndPopup();
     }
     if(toolbarPopup)ImGui::OpenPopup(toolbarPopup);
     if (beginEditorPopup("graph_files"))
     {
-        ImGui::TextDisabled("All graphs, layout and values");
-        if (ImGui::MenuItem("Import graphs...")) editor.fileAction=1;
-        if (ImGui::MenuItem("Export graphs...")) editor.fileAction=2;
+        ImGui::TextDisabled("所有工作流、布局和参数");
+        if (ImGui::MenuItem("导入工作流…")) editor.fileAction=1;
+        if (ImGui::MenuItem("导出工作流…")) editor.fileAction=2;
         ImGui::EndPopup();
     }
     if (beginEditorPopup("restore_graph"))
     {
-        ImGui::TextUnformatted("Restore the starter graph for this tab?");
-        if (ImGui::Button("Restore"))
+        ImGui::TextUnformatted("恢复此页面的初始工作流？");
+        if (ImGui::Button("恢复"))
         {
             remember();{auto starter=defaults().graphs[static_cast<int>(graph.kind)];starter.workflow=graph.workflow;starter.workflowName=graph.workflowName;starter.workflowIcon=graph.workflowIcon;starter.pageName=graph.pageName;starter.active=graph.active;starter.enabled=graph.enabled;graph=std::move(starter);}editor.fit[index]=editor.autoFit[index]=true;editor.loadFailed=false;
             clearSelection(index);editor.selectedGroup[index]=0;cancelGestures();edited();ImGui::CloseCurrentPopup();
@@ -4995,7 +5004,7 @@ void NodeEditor_Load()
         Workspace empty;for(size_t i=0;i<GraphCount;++i)empty.graphs[i].kind=static_cast<GraphKind>(i);
         NodeGraph::service().publish(empty,error);
         editor.initialized=false;editor.loadFailed=true;editor.dirty=false;editor.error=true;
-        editor.loadError=failure+" Import a valid file or restore a starter graph to resume autosave.";editor.message=editor.loadError;
+        editor.loadError=failure+" 导入有效文件或恢复初始工作流后即可继续自动保存。";editor.message=editor.loadError;
         return;
     }
     editor.loadFailed=false;
@@ -5078,7 +5087,7 @@ void NodeEditor_Flush()
     std::string error;
     editor.saveAttemptAt=std::chrono::steady_clock::now();
     if(service().save(GraphFile,error)) {editor.dirty=false;if(editor.saveFailed){editor.error=false;editor.message.clear();}editor.saveFailed=false;}
-    else{editor.error=true;editor.saveFailed=true;editor.message="Could not save graphs: "+error;}
+    else{editor.error=true;editor.saveFailed=true;editor.message="无法保存工作流："+error;}
 }
 void NodeEditor_RunFileActions()
 {
@@ -5097,16 +5106,16 @@ void NodeEditor_RunFileActions()
     dialog.nMaxFile=static_cast<DWORD>(std::size(filename));
     const auto* fileNode=action==3?findNode(editor.draft.graphs[editor.fileGraph],editor.fileNode):nullptr;
     const bool depthFile=fileNode&&fileNode->kind==NodeKind::DepthInference&&editor.fileParameter=="model_path";
-    dialog.lpstrFilter=action==3?(depthFile?L"Depth models (*.onnx;*.engine;*.trt;*.plan)\0*.onnx;*.engine;*.trt;*.plan\0All files\0*.*\0\0":editor.fileParameter=="model_path"?
-        L"Model files (*.onnx;*.engine)\0*.onnx;*.engine\0All files\0*.*\0\0":
-        L"Image files\0*.png;*.jpg;*.jpeg;*.bmp;*.gif\0All files\0*.*\0\0"):
-        L"SUNONE graphs (*.sngraph)\0*.sngraph\0Node graph files (*.ini)\0*.ini\0All files\0*.*\0\0";
+    dialog.lpstrFilter=action==3?(depthFile?L"深度模型 (*.onnx;*.engine;*.trt;*.plan)\0*.onnx;*.engine;*.trt;*.plan\0所有文件\0*.*\0\0":editor.fileParameter=="model_path"?
+        L"模型文件 (*.onnx;*.engine)\0*.onnx;*.engine\0所有文件\0*.*\0\0":
+        L"图片文件\0*.png;*.jpg;*.jpeg;*.bmp;*.gif\0所有文件\0*.*\0\0"):
+        L"SUNONE 工作流 (*.sngraph)\0*.sngraph\0节点工作流文件 (*.ini)\0*.ini\0所有文件\0*.*\0\0";
     dialog.lpstrDefExt=action==3?nullptr:L"sngraph";
     dialog.Flags=OFN_NOCHANGEDIR|OFN_EXPLORER|OFN_PATHMUSTEXIST|(action==2?OFN_OVERWRITEPROMPT:OFN_FILEMUSTEXIST);
     const bool chosen=action==2?GetSaveFileNameW(&dialog)!=FALSE:GetOpenFileNameW(&dialog)!=FALSE;
     if (!chosen)
     {
-        if (CommDlgExtendedError()) { editor.message="Could not open the file picker."; editor.error=true; }
+        if (CommDlgExtendedError()) { editor.message="无法打开文件选择器。"; editor.error=true; }
         return;
     }
     const std::filesystem::path path(filename);
@@ -5114,21 +5123,21 @@ void NodeEditor_RunFileActions()
     if(action==3)
     {
         auto& graph=editor.draft.graphs[editor.fileGraph];auto* node=findNode(graph,editor.fileNode);
-        if(!node){editor.message="The selected node no longer exists.";editor.error=true;return;}
-        const auto& specs=definition(node->kind).textParameters;
+        if(!node){editor.message="所选节点已不存在。";editor.error=true;return;}
+        const auto& specs=ZhCN::node(node->kind).textParameters;
         const auto spec=std::find_if(specs.begin(),specs.end(),[&](const TextParameterSpec& item){return item.key==editor.fileParameter;});
         const auto text=path.u8string();
-        if(spec==specs.end()||text.size()>spec->maxLength){editor.message="This file path is too long for the node.";editor.error=true;return;}
+        if(spec==specs.end()||text.size()>spec->maxLength){editor.message="文件路径超出节点长度限制。";editor.error=true;return;}
         remember();node->textParameters[editor.fileParameter]=text;edited();return;
     }
     if (action==1)
     {
         std::ifstream file(path,std::ios::binary|std::ios::ate);
         if (!file || file.tellg()<0 || file.tellg()>static_cast<std::streamoff>(MaxWorkspaceBytes))
-        { editor.message="Cannot read this graph file (maximum 4 MiB)."; editor.error=true; return; }
+        { editor.message="无法读取工作流文件（最大 4 MiB）。"; editor.error=true; return; }
         data.resize(static_cast<size_t>(file.tellg())); file.seekg(0);
         if (!data.empty() && !file.read(data.data(),static_cast<std::streamsize>(data.size())))
-        { editor.message="Could not read the graph file."; editor.error=true; return; }
+        { editor.message="读取工作流文件失败。"; editor.error=true; return; }
         Workspace imported;
         if (!deserialize(data,imported,error)) { editor.message=error; editor.error=true; return; }
         const bool legacy=imported.sourceVersion<4;
@@ -5140,7 +5149,7 @@ void NodeEditor_RunFileActions()
         remember(); editor.draft=std::move(imported); edited();
         for (int i=0;i<static_cast<int>(MaxGraphs);++i) {editor.fit[i]=editor.autoFit[i]=true;clearSelection(i);editor.selectedGroup[i]=0;}
         cancelGestures();
-        if(!editor.error)editor.message=legacy?"Graphs imported. Legacy parameters were copied from the current configuration.":"Graphs imported.";
+        if(!editor.error)editor.message=legacy?"已导入工作流，旧版参数已从当前配置复制。":"已导入工作流。";
     }
     else
     {
@@ -5155,7 +5164,7 @@ void NodeEditor_RunFileActions()
             if (file!=INVALID_HANDLE_VALUE || GetLastError()!=ERROR_FILE_EXISTS) break;
         }
         if (file==INVALID_HANDLE_VALUE)
-        { editor.message="Could not create the export file."; editor.error=true; return; }
+        { editor.message="无法创建导出文件。"; editor.error=true; return; }
         DWORD written=0;
         bool saved=WriteFile(file,data.data(),static_cast<DWORD>(data.size()),&written,nullptr)!=FALSE && written==data.size();
         saved=saved && FlushFileBuffers(file)!=FALSE;
@@ -5163,16 +5172,16 @@ void NodeEditor_RunFileActions()
         if (!saved || !MoveFileExW(temporary.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))
         {
             DeleteFileW(temporary.c_str());
-            editor.message="Could not finish exporting graphs."; editor.error=true; return;
+            editor.message="未能完成工作流导出。"; editor.error=true; return;
         }
-        editor.message="All graphs exported."; editor.error=false;
+        editor.message="已导出全部工作流。"; editor.error=false;
     }
 }
 namespace
 {
 bool commitWorkflowEdit(Workspace workspace,std::string& error)
 {
-    if(editor.loadFailed){error="Import a valid workspace before editing workflows.";return false;}
+    if(editor.loadFailed){error="请先导入有效工作区再编辑工作流。";return false;}
     if(!validate(workspace,error))return false;
     NodeEditor_EndInteraction(true);const auto before=service().workspace();
     if(!service().publish(workspace,error))return false;
@@ -5205,11 +5214,11 @@ void NodeEditor_ProcessPendingActions()
         {
             NodeEditor_EndInteraction(true);
             Workspace imported;std::ifstream file(GraphFile,std::ios::binary|std::ios::ate);std::string data;
-            if(!file||file.tellg()<0||file.tellg()>static_cast<std::streamoff>(MaxWorkspaceBytes))error="Cannot read node_graphs.ini (maximum 4 MiB).";
+            if(!file||file.tellg()<0||file.tellg()>static_cast<std::streamoff>(MaxWorkspaceBytes))error="无法读取 node_graphs.ini（最大 4 MiB）。";
             else
             {
                 data.resize(static_cast<std::size_t>(file.tellg()));file.seekg(0);
-                if(!data.empty()&&!file.read(data.data(),static_cast<std::streamsize>(data.size())))error="Could not read node_graphs.ini.";
+                if(!data.empty()&&!file.read(data.data(),static_cast<std::streamsize>(data.size())))error="读取 node_graphs.ini 失败。";
                 else if(deserialize(data,imported,error))
                 {
                     const bool legacy=imported.sourceVersion<CurrentFormatVersion;bool normalized=false;
@@ -5220,11 +5229,11 @@ void NodeEditor_ProcessPendingActions()
                     {
                         editor.loadError.clear();editor.dirty=legacy||normalized;editor.activeGraph=-1;
                         for(std::size_t i=0;i<MaxGraphs;++i){clearSelection(static_cast<int>(i));editor.selectedGroup[i]=0;editor.canvasRoutes[i]=CanvasRoutes{};editor.fit[i]=editor.autoFit[i]=true;}
-                        editor.message=command.applicationWarning.empty()?"Workflows reloaded.":"Workflows reloaded. "+command.applicationWarning;editor.error=!command.applicationWarning.empty();
+                        editor.message=command.applicationWarning.empty()?"已重新加载工作流。":"已重新加载工作流。"+command.applicationWarning;editor.error=!command.applicationWarning.empty();
                     }
                 }
             }
-            if(!error.empty()){editor.error=true;editor.message=error;editor.loadError=error+" The last valid workspace is still running. Autosave is paused until a valid reload/import.";editor.loadFailed=true;editor.dirty=false;}
+            if(!error.empty()){editor.error=true;editor.message=error;editor.loadError=error+" 上次有效的工作区仍在运行，成功重载或导入前暂停自动保存。";editor.loadFailed=true;editor.dirty=false;}
         }
         else
         {
@@ -5240,16 +5249,16 @@ void NodeEditor_ProcessPendingActions()
 int NodeEditor_CreateWorkflow(const std::string& title,int kind,std::string& error,int icon,bool filledTemplate)
 {
     NodeEditor_EndInteraction(true);auto workspace=service().workspace();const auto name=cleanWorkflowName(title);
-    if(name.empty()||kind<0||kind>4){error="Enter a workflow name and type.";return -1;}
-    if(workspace.graphs.size()>=MaxGraphs){error="The workspace already has "+std::to_string(MaxGraphs)+" workflows.";return -1;}
+    if(name.empty()||kind<0||kind>4){error="请输入工作流名称和类型。";return -1;}
+    if(workspace.graphs.size()>=MaxGraphs){error="工作区已有 "+std::to_string(MaxGraphs)+" 个工作流。";return -1;}
     int id=5;std::vector<int> ids;
     for(std::size_t i=0;i<workspace.graphs.size();++i)
     {
         const int existing=workflowId(workspace.graphs[i],i);id=std::max(id,existing+1);
         if(std::find(ids.begin(),ids.end(),existing)==ids.end())ids.push_back(existing);
-        if(workflowTitle(workspace.graphs[i])==name){error="A workflow with this name already exists.";return -1;}
+        if(workflowTitle(workspace.graphs[i])==name){error="已存在同名工作流。";return -1;}
     }
-    if(ids.size()>=MaxWorkflows){error="The workspace already has "+std::to_string(MaxWorkflows)+" workflows.";return -1;}
+    if(ids.size()>=MaxWorkflows){error="工作区已有 "+std::to_string(MaxWorkflows)+" 个工作流。";return -1;}
     const bool drawingExample=kind==4;
     Workspace templates;if(filledTemplate&&!drawingExample)templates=defaults();
     Graph graph=drawingExample?predictionDrawingExample():filledTemplate?templates.graphs[kind]:Graph{};
@@ -5295,24 +5304,24 @@ int NodeEditor_CreateWorkflow(const std::string& title,int kind,std::string& err
 bool NodeEditor_RenameWorkflow(int workflow,const std::string& title,std::string& error)
 {
     const auto workspace=service().workspace();const int page=activePage(workspace,workflow);
-    if(page<0){error="Workflow not found.";return false;}
+    if(page<0){error="未找到工作流。";return false;}
     return NodeEditor_ConfigureWorkflow(workflow,title,workspace.graphs[page].workflowIcon,error);
 }
 bool NodeEditor_ConfigureWorkflow(int workflow,const std::string& title,int icon,std::string& error)
 {
     auto workspace=service().workspace();const auto name=cleanWorkflowName(title);bool found=false;
-    if(name.empty()){error="Enter a workflow name.";return false;}
+    if(name.empty()){error="请输入工作流名称。";return false;}
     for(std::size_t i=0;i<workspace.graphs.size();++i)
     {
         if(workflowId(workspace.graphs[i],i)==workflow){workspace.graphs[i].workflowName=name;workspace.graphs[i].workflowIcon=icon;found=true;}
-        else if(workflowTitle(workspace.graphs[i])==name){error="A workflow with this name already exists.";return false;}
+        else if(workflowTitle(workspace.graphs[i])==name){error="已存在同名工作流。";return false;}
     }
-    if(!found){error="Workflow not found.";return false;}return commitWorkflowEdit(std::move(workspace),error);
+    if(!found){error="未找到工作流。";return false;}return commitWorkflowEdit(std::move(workspace),error);
 }
 bool NodeEditor_RemoveWorkflow(int workflow,std::string& error)
 {
     NodeEditor_EndInteraction(true);auto workspace=service().workspace();
-    if(activePage(workspace,workflow)<0){error="Workflow not found.";return false;}
+    if(activePage(workspace,workflow)<0){error="未找到工作流。";return false;}
     for(std::size_t i=workspace.graphs.size();i-->0;)if(workflowId(workspace.graphs[i],i)==workflow)workspace.graphs.erase(workspace.graphs.begin()+i);
     if(!commitWorkflowEdit(std::move(workspace),error))return false;
     for(std::size_t i=0;i<MaxGraphs;++i){clearSelection(static_cast<int>(i));editor.canvasRoutes[i]=CanvasRoutes{};editor.focusSelection[i]=false;}
@@ -5322,12 +5331,12 @@ bool NodeEditor_SetWorkflowEnabled(int workflow,bool enabled,std::string& error)
 {
     auto workspace=service().workspace();bool found=false;
     for(std::size_t i=0;i<workspace.graphs.size();++i)if(workflowId(workspace.graphs[i],i)==workflow){workspace.graphs[i].enabled=enabled;found=true;}
-    if(!found){error="Workflow not found.";return false;}return commitWorkflowEdit(std::move(workspace),error);
+    if(!found){error="未找到工作流。";return false;}return commitWorkflowEdit(std::move(workspace),error);
 }
 void draw_node_workflow(int workflow)
 {
     auto workspace=service().workspaceMetadata();int index=activePage(workspace,workflow);
-    if(index<0){ImGui::TextDisabled("Add a workflow with + in the sidebar.");if(!editor.undo.empty()&&ImGui::Button("Undo removal"))history(false);return;}
+    if(index<0){ImGui::TextDisabled("点击侧栏的 + 添加工作流。");if(!editor.undo.empty()&&ImGui::Button("撤销移除"))history(false);return;}
     drawEditor(index);
 }
 void draw_node_aim() { draw_node_workflow(1); }

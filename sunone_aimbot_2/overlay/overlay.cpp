@@ -35,6 +35,8 @@
 #include "mcp/workflow_host.h"
 #include "mcp/application_control.h"
 #include "nodes/node_graph.h"
+#include "overlay/zh_cn.h"
+#include <filesystem>
 #include "nodes/vision_runtime.h"
 #include "nodes/preview_image.h"
 #include <opencv2/imgproc.hpp>
@@ -391,20 +393,20 @@ struct OverlayTabItem
 };
 
 static const OverlayTabItem kOverlayTabs[] = {
-    { "Aim Graph",     "Nodes",   "Target, prediction and movement graph.",             draw_node_aim,                SidebarIconKind::Crosshair },
-    { "Auto Shoot",    "Nodes",   "Conditions for automatic shooting.",                  draw_node_auto_shoot,         SidebarIconKind::Spark },
-    { "Recoil",        "Nodes",   "Recoil conditions and compensation graph.",           draw_node_recoil,             SidebarIconKind::Curve },
-    { "Vision",        "Nodes",   "Capture, inference, filtering, depth and visual outputs.",draw_node_vision,             SidebarIconKind::Camera },
+    { "瞄准工作流",     "节点",   "选择目标、预测位置和控制移动。",             draw_node_aim,                SidebarIconKind::Crosshair },
+    { "自动射击",    "节点",   "设置自动射击条件。",                  draw_node_auto_shoot,         SidebarIconKind::Spark },
+    { "后坐力",        "节点",   "设置后坐力补偿及其触发条件。",           draw_node_recoil,             SidebarIconKind::Curve },
+    { "视觉",        "节点",   "采集画面、模型推理、筛选、深度和视觉输出。",draw_node_vision,             SidebarIconKind::Camera },
 
-    { "Input Device",  "Control", "Mouse backend, device connection and reconnect data.",draw_input_device,             SidebarIconKind::Mouse },
-    { "Hotkeys",       "Control", "Bindings for aiming, shooting and runtime actions.",  draw_buttons,                 SidebarIconKind::Keyboard },
-    { "Overlay",       "Control", "Overlay appearance and privacy options.",             draw_overlay,                 SidebarIconKind::Sliders },
+    { "输入设备",  "控制", "鼠标后端、设备连接和重连设置。",draw_input_device,             SidebarIconKind::Mouse },
+    { "快捷键",       "控制", "设置瞄准、射击和运行控制快捷键。",  draw_buttons,                 SidebarIconKind::Keyboard },
+    { "悬浮层",       "控制", "调整悬浮层外观和隐私设置。",             draw_overlay,                 SidebarIconKind::Sliders },
 
-    { "System",       "Control", "Startup CPU, memory and GPU reservations.",             draw_system,                  SidebarIconKind::Monitor },
-    { "Export",        "Tools",   "Build object and depth TensorRT engines.",              draw_model_export,            SidebarIconKind::Chip },
+    { "系统",       "控制", "启动时预留 CPU、内存和显存。",             draw_system,                  SidebarIconKind::Monitor },
+    { "导出",        "工具",   "构建目标检测和深度估计的 TensorRT 引擎。",              draw_model_export,            SidebarIconKind::Chip },
 
-    { "Stats",         "Monitor", "Performance, capture source and timing graphs.",      draw_stats,                   SidebarIconKind::Bars },
-    { "Debug",         "Monitor", "Graph status and tracker diagnostics.",        draw_debug,                   SidebarIconKind::Debug },
+    { "统计",         "监控", "查看性能、采集来源和耗时图表。",      draw_stats,                   SidebarIconKind::Bars },
+    { "调试",         "监控", "查看工作流状态和跟踪器诊断信息。",        draw_debug,                   SidebarIconKind::Debug },
 };
 
 static void DrawMainPanelBackground(const ImVec2& pos, const ImVec2& size)
@@ -425,10 +427,10 @@ static void DrawMainPanelBackground(const ImVec2& pos, const ImVec2& size)
 static void DrawSidebarIcon(ImDrawList* draw, SidebarIconKind icon, const char* group, const ImVec2& pos, bool selected)
 {
     const ImU32 color = selected ? IM_COL32(96, 205, 255, 255) :
-        (std::strcmp(group, "Vision") == 0 ? IM_COL32(84, 182, 255, 230) :
-         std::strcmp(group, "Aim") == 0 ? IM_COL32(255, 189, 92, 230) :
-         std::strcmp(group, "Control") == 0 ? IM_COL32(71, 214, 190, 230) :
-         std::strcmp(group, "Visuals") == 0 ? IM_COL32(178, 143, 255, 230) :
+        (std::strcmp(group, "视觉") == 0 ? IM_COL32(84, 182, 255, 230) :
+         std::strcmp(group, "瞄准") == 0 ? IM_COL32(255, 189, 92, 230) :
+         std::strcmp(group, "控制") == 0 ? IM_COL32(71, 214, 190, 230) :
+         std::strcmp(group, "视觉效果") == 0 ? IM_COL32(178, 143, 255, 230) :
          IM_COL32(205, 213, 224, 230));
 
     const float x = pos.x;
@@ -585,16 +587,16 @@ struct SidebarAnimation
 };
 static bool WorkflowIconPicker(int& icon)
 {
-    static const char* names[]={"Camera","Chip","Layers","Crosshair","Movement","Curve","Spark","User","Mouse","Keyboard","Sliders","Monitor","Palette","Image","Bars","Debug"};
+    static const char* names[]={"摄像头","芯片","图层","准星","移动","曲线","火花","用户","鼠标","键盘","滑块","监控","调色板","图片","柱状图","调试"};
     bool changed=false;
-    if(ImGui::BeginCombo("Icon",icon<0?"Automatic":names[std::clamp(icon,0,15)],ImGuiComboFlags_HeightLarge))
+    if(ImGui::BeginCombo("图标",icon<0?"自动":names[std::clamp(icon,0,15)],ImGuiComboFlags_HeightLarge))
     {
-        if(ImGui::Selectable("Automatic",icon<0)){icon=-1;changed=true;}
+        if(ImGui::Selectable("自动",icon<0)){icon=-1;changed=true;}
         for(int i=0;i<16;++i)
         {
             ImGui::PushID(i);if(ImGui::Selectable((std::string("     ")+names[i]).c_str(),icon==i)){icon=i;changed=true;}
             const auto pos=ImGui::GetItemRectMin();const float height=ImGui::GetItemRectSize().y;
-            DrawSidebarIcon(ImGui::GetWindowDrawList(),static_cast<SidebarIconKind>(i),"Nodes",ImVec2(pos.x+3,pos.y+(height-18)*0.5f),false);ImGui::PopID();
+            DrawSidebarIcon(ImGui::GetWindowDrawList(),static_cast<SidebarIconKind>(i),"节点",ImVec2(pos.x+3,pos.y+(height-18)*0.5f),false);ImGui::PopID();
         }
         ImGui::EndCombo();
     }
@@ -640,7 +642,7 @@ static bool DrawSidebarHeader(bool collapsed, float expansion)
         draw->AddText(ImVec2(pos.x, pos.y + (size - ImGui::GetTextLineHeight()) * 0.5f), SidebarFade(IM_COL32(177, 177, 177, 230), expansion * expansion), kOverlayTabs[0].group);
         draw->PopClipRect();
     }
-    if (hovered) ImGui::SetTooltip("%s sidebar", collapsed ? "Expand" : "Collapse");
+    if (hovered) ImGui::SetTooltip("%s侧栏", collapsed ? "展开" : "折叠");
     return pressed;
 }
 
@@ -1469,12 +1471,24 @@ void SetupImGui()
     fontConfig.OversampleH = 3;
     fontConfig.OversampleV = 2;
     fontConfig.PixelSnapH = true;
-    if (!io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\seguisb.ttf", 16.5f, &fontConfig) &&
-        !io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\SegUIVar.ttf", 16.5f, &fontConfig) &&
-        !io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 16.5f, &fontConfig))
+    // ImGui 1.92 loads glyphs on demand. Prefer a font covering Simplified Chinese.
+    wchar_t windows[MAX_PATH]{};
+    const UINT length = GetWindowsDirectoryW(windows, MAX_PATH);
+    bool fontLoaded = false;
+    if (length && length < MAX_PATH)
     {
-        io.Fonts->AddFontDefault();
+        for (const auto* file : {L"msyh.ttc", L"msyh.ttf", L"simhei.ttf", L"simsun.ttc", L"seguisb.ttf"})
+        {
+            const auto path = std::filesystem::path(windows) / L"Fonts" / file;
+            if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES) continue;
+            if (io.Fonts->AddFontFromFileTTF(path.u8string().c_str(), 16.5f, &fontConfig))
+            {
+                fontLoaded = true;
+                break;
+            }
+        }
     }
+    if (!fontLoaded) io.Fonts->AddFontDefault();
 
     io.IniFilename = nullptr;
     io.LogFilename = nullptr;
@@ -1531,7 +1545,7 @@ bool CreateOverlayWindow()
 
     g_hwnd = ::CreateWindowEx(
         exStyle,
-        wc.lpszClassName, g_overlayPreview ? _T("Node editor preview") : _T("Chrome"),
+        wc.lpszClassName, g_overlayPreview ? _T("节点编辑器预览") : _T("Chrome"),
         style,
         wr.left, wr.top, wndW, wndH,
         NULL, NULL, wc.hInstance, NULL);
@@ -1747,7 +1761,7 @@ static HRESULT RenderOverlayFrame(bool allowAutoResize, bool allowConfigSave)
         }
         const auto workflowButton=[&](int id,const OverlayTabItem& base){
             auto item=base;const int graph=NodeGraph::activePage(workflows,id);if(graph<0)return;
-            const auto label=NodeGraph::workflowTitle(workflows.graphs[graph]);item.label=label.c_str();
+            const auto label=NodeGraph::workflowTitle(workflows.graphs[graph]);item.label=ZhCN::workflow(label.c_str());
             if(workflows.graphs[graph].workflowIcon>=0)item.icon=static_cast<SidebarIconKind>(workflows.graphs[graph].workflowIcon);
             ImGui::PushID(id);
             if(!workflows.graphs[graph].enabled)ImGui::PushStyleVar(ImGuiStyleVar_Alpha,ImGui::GetStyle().Alpha*0.55f);
@@ -1756,9 +1770,9 @@ static HRESULT RenderOverlayFrame(bool allowAutoResize, bool allowConfigSave)
             if(!workflows.graphs[graph].enabled)ImGui::PopStyleVar();
             if(ImGui::BeginPopupContextItem("##workflow_menu"))
             {
-                if(ImGui::MenuItem("Enabled",nullptr,workflows.graphs[graph].enabled))NodeEditor_SetWorkflowEnabled(id,!workflows.graphs[graph].enabled,workflowError);
-                if(ImGui::MenuItem("Name and icon")){workflowIcon=workflows.graphs[graph].workflowIcon;renameWorkflowId=id;std::snprintf(workflowName,sizeof(workflowName),"%s",label.c_str());openRename=true;workflowError.clear();}
-                if(ImGui::MenuItem("Remove workflow"))NodeEditor_RemoveWorkflow(id,workflowError);
+                if(ImGui::MenuItem("已启用",nullptr,workflows.graphs[graph].enabled))NodeEditor_SetWorkflowEnabled(id,!workflows.graphs[graph].enabled,workflowError);
+                if(ImGui::MenuItem("名称和图标")){workflowIcon=workflows.graphs[graph].workflowIcon;renameWorkflowId=id;std::snprintf(workflowName,sizeof(workflowName),"%s",label.c_str());openRename=true;workflowError.clear();}
+                if(ImGui::MenuItem("移除工作流"))NodeEditor_RemoveWorkflow(id,workflowError);
                 ImGui::EndPopup();
             }
             ImGui::PopID();
@@ -1770,9 +1784,9 @@ static HRESULT RenderOverlayFrame(bool allowAutoResize, bool allowConfigSave)
             if(std::find(drawn.begin(),drawn.end(),id)!=drawn.end())continue;drawn.push_back(id);
             auto item=kOverlayTabs[static_cast<int>(workflows.graphs[graph].kind)];workflowButton(id,item);
         }
-        OverlayTabItem add={"Add","Nodes","Add an empty workflow or a template",nullptr,SidebarIconKind::Plus};
+        OverlayTabItem add={"添加","节点","添加空白工作流或使用模板",nullptr,SidebarIconKind::Plus};
         if(DrawSidebarTabButton(add,false,sidebarExpansion)){workflowName[0]=0;workflowPreset=1;workflowIcon=-1;workflowError.clear();openCreate=true;}
-        const char* lastGroup="Nodes";
+        const char* lastGroup="节点";
         for(int i=static_cast<int>(NodeGraph::GraphCount);i<tabCount;++i)
         {
             const char* group=kOverlayTabs[i].group;
@@ -1814,18 +1828,18 @@ static HRESULT RenderOverlayFrame(bool allowAutoResize, bool allowConfigSave)
         default: break;
         }
 
-        if(openCreate)ImGui::OpenPopup("New workflow");if(openRename)ImGui::OpenPopup("Workflow appearance");
-        if(ImGui::BeginPopup("New workflow"))
+        if(openCreate)ImGui::OpenPopup("新建工作流");if(openRename)ImGui::OpenPopup("工作流外观");
+        if(ImGui::BeginPopup("新建工作流"))
         {
             if(ImGui::IsWindowAppearing())ImGui::SetKeyboardFocusHere();
-            const bool enter=ImGui::InputTextWithHint("##name","Workflow name",workflowName,sizeof(workflowName),ImGuiInputTextFlags_EnterReturnsTrue);
-            const char* presets[]={"Empty logic","Empty vision","Aim template","Auto Shoot template","Recoil template","Vision template","Prediction overlay"};
-            ImGui::Combo("Start with",&workflowPreset,presets,7);WorkflowIconPicker(workflowIcon);
+            const bool enter=ImGui::InputTextWithHint("##name","工作流名称",workflowName,sizeof(workflowName),ImGuiInputTextFlags_EnterReturnsTrue);
+            const char* presets[]={"空白逻辑工作流","空白视觉工作流","瞄准模板","自动射击模板","后坐力模板","视觉模板","预测轨迹叠加"};
+            ImGui::Combo("起始模板",&workflowPreset,presets,7);WorkflowIconPicker(workflowIcon);
             const int kind=workflowPreset==1?3:workflowPreset>=2?workflowPreset-2:0;
-            if(ImGui::Button("Create")||enter){const int id=NodeEditor_CreateWorkflow(workflowName,kind,workflowError,workflowIcon,workflowPreset>=2);if(id>0){g_activeOverlayTab=-id;ImGui::CloseCurrentPopup();}}
+            if(ImGui::Button("创建")||enter){const int id=NodeEditor_CreateWorkflow(workflowName,kind,workflowError,workflowIcon,workflowPreset>=2);if(id>0){g_activeOverlayTab=-id;ImGui::CloseCurrentPopup();}}
             if(!workflowError.empty())ImGui::TextWrapped("%s",workflowError.c_str());ImGui::EndPopup();
         }
-        if(ImGui::BeginPopup("Workflow appearance"))
+        if(ImGui::BeginPopup("工作流外观"))
         {
             if(ImGui::IsWindowAppearing())ImGui::SetKeyboardFocusHere();
             const bool enter=ImGui::InputText("##name",workflowName,sizeof(workflowName),ImGuiInputTextFlags_EnterReturnsTrue);
@@ -1833,7 +1847,7 @@ static HRESULT RenderOverlayFrame(bool allowAutoResize, bool allowConfigSave)
             const bool iconEdited=WorkflowIconPicker(workflowIcon);
             if(enter||nameEdited||iconEdited)NodeEditor_ConfigureWorkflow(renameWorkflowId,workflowName,workflowIcon,workflowError);
             if(enter&&workflowError.empty())ImGui::CloseCurrentPopup();
-            if(ImGui::Button("Done"))ImGui::CloseCurrentPopup();
+            if(ImGui::Button("完成"))ImGui::CloseCurrentPopup();
             if(!workflowError.empty())ImGui::TextWrapped("%s",workflowError.c_str());ImGui::EndPopup();
         }
         if (allowAutoResize)
@@ -1886,7 +1900,7 @@ void OverlayThread()
     std::sort(key_names.begin(), key_names.end());
     key_names_cstrs.reserve(key_names.size());
     for (const auto& name : key_names)
-        key_names_cstrs.push_back(name.c_str());
+        key_names_cstrs.push_back(ZhCN::text(name.c_str()));
 
 
     MSG msg;
