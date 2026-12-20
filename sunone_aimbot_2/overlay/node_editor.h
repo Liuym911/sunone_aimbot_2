@@ -1,6 +1,9 @@
 #pragma once
 #include <string>
 
+namespace AimKeyEditor { inline std::string selected; }
+void Overlay_EditAimKey(const std::string& key);
+
 void NodeEditor_Load();
 void NodeEditor_RequestReload(const std::string& applicationWarning = {});
 void NodeEditor_RequestTuning(int offsetDirection,int recoilDirection,bool head);
@@ -25,3 +28,11 @@ void draw_node_aim();
 void draw_node_auto_shoot();
 void draw_node_recoil();
 void draw_node_vision();
+
+namespace VisualCalibration { struct Profile; }
+bool NodeEditor_ApplyCalibration(const VisualCalibration::Profile& original,double yaw,double pitch,
+                                 unsigned long long revision,std::string& error);
+
+void draw_aim_settings();
+void draw_recoil_settings();
+void draw_trigger_settings();

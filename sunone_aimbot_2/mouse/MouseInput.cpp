@@ -9,6 +9,7 @@
 #include "MouseInput.h"
 #include "NetEndpoint.h"
 #include "FerrumSerial.h"
+#include "CatBoxNative.h"
 
 #include <atomic>
 #include <memory>
@@ -462,6 +463,7 @@ std::optional<MouseInputMethod> ParseMouseInputMethod(const std::string& method)
     if (method == "FERRUM_SERIAL") return MouseInputMethod::FerrumSerial;
     if (method == "FERRUM_LEGACY") return MouseInputMethod::FerrumLegacy;
     if (method == "FERRUM") return MouseInputMethod::Ferrum;
+    if (method == "CATBOX_NATIVE") return MouseInputMethod::CatBoxNative;
     if (method == "CATBOX_KM_NET") return MouseInputMethod::CatBoxKmNet;
     if (method == "KMBOX_NET")
         return MouseInputMethod::KmboxNet;
@@ -475,6 +477,7 @@ std::string MouseInputMethodName(MouseInputMethod method)
     case MouseInputMethod::FerrumSerial: return "FERRUM_SERIAL";
     case MouseInputMethod::FerrumLegacy: return "FERRUM_LEGACY";
     case MouseInputMethod::Ferrum: return "FERRUM";
+    case MouseInputMethod::CatBoxNative: return "CATBOX_NATIVE";
     case MouseInputMethod::CatBoxKmNet: return "CATBOX_KM_NET";
     case MouseInputMethod::KmboxNet: return "KMBOX_NET";
     case MouseInputMethod::Disabled:
@@ -494,6 +497,8 @@ std::unique_ptr<IMouseInput> CreateMouseInputDevice(const Config& config)
         return std::make_unique<ferrum::SerialInput<>>(config.ferrum_legacy_port, true, config.ferrum_legacy_baud);
     case MouseInputMethod::Ferrum:
         return std::make_unique<KmboxNetMouseInput>("FERRUM", config.ferrum_ip, config.ferrum_port, config.ferrum_uuid);
+    case MouseInputMethod::CatBoxNative:
+        return std::make_unique<CatBoxV1::Input>(config.cat_native_ip, config.cat_native_port, config.cat_native_uuid);
     case MouseInputMethod::CatBoxKmNet:
         return std::make_unique<KmboxNetMouseInput>("CATBOX_KM_NET", config.catbox_ip, config.catbox_port, config.catbox_uuid);
     case MouseInputMethod::KmboxNet:

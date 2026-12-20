@@ -22,7 +22,8 @@ enum class MouseInputMethod
     Ferrum,
     FerrumSerial,
     FerrumLegacy,
-    CatBoxKmNet
+    CatBoxKmNet,
+    CatBoxNative
 };
 
 std::optional<MouseInputMethod> ParseMouseInputMethod(const std::string& method);

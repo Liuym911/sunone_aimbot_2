@@ -80,7 +80,7 @@ struct EditorHarness
     float windowWidth=1100;
     int graphIndex=0;
     int workflow=0;
-    bool settingsTab=false;
+    bool settingsTab=false, aimSettingsTab=false;
     float settingsScroll=0;
     ImVec2 settingsOrigin{};
     OverlayWindowControls::Strip windowControls;
@@ -148,8 +148,9 @@ struct EditorHarness
         ImGui::SetNextWindowSize(ImVec2(windowWidth, 740), ImGuiCond_Always);
         ImGui::Begin("Input regression", nullptr, ImGuiWindowFlags_NoDecoration |
             ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
-        OverlayWindowControls::reserveHeader(!settingsTab);
-        if(settingsTab)
+        OverlayWindowControls::reserveHeader(!settingsTab&&!aimSettingsTab);
+        if(aimSettingsTab)draw_aim_settings();
+        else if(settingsTab)
         {
             ImGui::BeginChild("settings",ImVec2(0,0),ImGuiChildFlags_None,ImGuiWindowFlags_AlwaysVerticalScrollbar);
             settingsOrigin=ImGui::GetWindowPos();settingsScroll=ImGui::GetScrollY();
@@ -838,6 +839,33 @@ void replaceInlineText(EditorHarness& h,ImVec2 point,const char* text,bool dragF
     h.key(ImGuiMod_Ctrl,true);h.key(ImGuiKey_A,true);h.key(ImGuiKey_A,false);h.key(ImGuiMod_Ctrl,false);
     ImGui::GetIO().AddInputCharactersUTF8(text);h.frame();
     h.key(ImGuiKey_Enter,true);h.key(ImGuiKey_Enter,false);requireNoFieldGesture();
+}
+
+void testAimSettingsSync()
+{
+    EditorHarness harness;
+    harness.aimSettingsTab=true;
+    std::string error;
+    require(service().publish(defaults(),error),error.c_str());
+    harness.frame();harness.frame();
+    auto& context=*ImGui::GetCurrentContext();
+    ImGuiTable* table=nullptr;
+    for(int i=0;i<context.Tables.GetMapSize();++i){
+        auto* t=context.Tables.TryGetMapData(i);
+        if(t&&t->LastFrameActive==context.FrameCount&&t->ColumnsCount==2){table=t;break;}
+    }
+    require(table!=nullptr,"Missing speed controls");
+    auto speed=[](const Workspace& w){return parameter(*findNode(w.graphs[0],9),"min_speed");};
+    const double before=speed(service().workspace());
+    harness.click({table->OuterRect.Max.x-16,table->OuterRect.Min.y+10});
+    require(speed(service().workspace())>before&&editor.dirty,"Settings did not update live speed");
+    history(false);
+    require(speed(service().workspace())==before,"Speed undo failed");
+    auto changed=service().workspace();
+    findNode(changed.graphs[0],9)->parameters["min_speed"]=0.37;
+    require(service().publish(changed,error),error.c_str());
+    harness.frame();
+    require(speed(editor.draft)==0.37,"Settings did not refresh after node edit");
 }
 
 void testInlineSettingsApplyAndOwnMouse()
@@ -2183,7 +2211,7 @@ int main(int argc,char** argv)
         run("testGroupHeaderWinsOverWireDoubleClick",testGroupHeaderWinsOverWireDoubleClick);
         run("testInsertedRerouteMovesWithItsCommonGroup",testInsertedRerouteMovesWithItsCommonGroup);run("testOverlappingGroupControlsUseOneTopmostTarget",testOverlappingGroupControlsUseOneTopmostTarget);
         run("testDoubleClickCutsWireAcrossZoom",testDoubleClickCutsWireAcrossZoom);run("testWireContextKeepsRerouteAvailable",testWireContextKeepsRerouteAvailable);
-        run("testInlineSettingsApplyAndOwnMouse",testInlineSettingsApplyAndOwnMouse);run("testIntegerInlineAndTypedConnections",testIntegerInlineAndTypedConnections);run("testSignalTypeColorsSurviveWireStates",testSignalTypeColorsSurviveWireStates);run("testInputSettingsAndSemanticZoom",testInputSettingsAndSemanticZoom);run("testStarterLayoutAccommodatesSettings",testStarterLayoutAccommodatesSettings);
+        run("testAimSettingsSync",testAimSettingsSync);run("testInlineSettingsApplyAndOwnMouse",testInlineSettingsApplyAndOwnMouse);run("testIntegerInlineAndTypedConnections",testIntegerInlineAndTypedConnections);run("testSignalTypeColorsSurviveWireStates",testSignalTypeColorsSurviveWireStates);run("testInputSettingsAndSemanticZoom",testInputSettingsAndSemanticZoom);run("testStarterLayoutAccommodatesSettings",testStarterLayoutAccommodatesSettings);
         run("testNumericWheelRequiresClickAndCloseZoom",testNumericWheelRequiresClickAndCloseZoom);run("testNumericWheelStepsPrecisionAndHistory",testNumericWheelStepsPrecisionAndHistory);
         run("testNumericWheelDefaultsBoundsAndConnections",testNumericWheelDefaultsBoundsAndConnections);run("testNumericWheelDisarmsAndRespectsOtherControls",testNumericWheelDisarmsAndRespectsOtherControls);
         run("testArrangeGraphIsUndoableAndKeepsExecution",testArrangeGraphIsUndoableAndKeepsExecution);

@@ -49,6 +49,31 @@ struct Fixture
     }
     void setDetections(std::vector<Detection> objects){auto frame=std::make_shared<DetectionFrame>();frame->objects=std::move(objects);frame->version=1;frame->generation=7;frame->fresh=true;frame->width=320;frame->height=320;context.detections=frame;}
 };
+void testAimKeyOverrides()
+{
+    Service s;Fixture f;auto w=defaults();publish(s,w);
+    const int id=workflowId(w.graphs.front(),0);
+    const auto key=[&](double value){
+        AimKeys::Profile profile;
+        profile[{id,28,int(NodeKind::TargetAnchor)}]["body_y_offset"]=value;
+        return AimKeys::decode(AimKeys::encode(profile));
+    };
+    const auto a=key(0.25),b=key(0.5);
+    for(const auto& test:std::vector<std::pair<AimKeys::Snapshot,double>>{{a,30},{b,40},{a,30},{nullptr,26},{key(2),26}}){
+        f.context.aimKeyProfile=test.first;
+        auto result=s.evaluate(f.context);
+        require(result.aim&&result.movements.size()==1&&result.aimPoint.y==test.second,"Button parameters must be isolated");
+    }
+    f.context.aimKeyProfile=a;f.context.aimHeld=false;
+    require(!s.evaluate(f.context).aim,"Profile cannot activate an idle key");
+    f.context.aimHeld=true;
+    auto& graph=w.graphs.front();
+    constant(graph,987,0.75);
+    graph.links.push_back({987,0,28,1});
+    publish(s,w);
+    require(s.evaluate(f.context).aimPoint.y==50,"Wired offsets must override per-key values");
+    require(!AimKeys::decode("bad")&&!AimKeys::decode("1 2 3 x nan"),"Reject malformed key profiles");
+}
 void testDefaultExecution()
 {
     Service s;Fixture f;auto w=defaults();settings(w,NodeKind::AutoShootEnabled,"enabled",1);settings(w,NodeKind::RecoilEnabled,"enabled",1);settings(w,NodeKind::RecoilStrength,"strength",4);publish(s,w);
@@ -138,7 +163,14 @@ void testIncompleteAndValidation()
 void testMovementMetadataAndTiming()
 {
     Service s;Fixture f;auto w=emptyWorkspace();auto& g=w.graphs[0];constant(g,1,1,true);g.nodes.push_back(defaultNode(NodeKind::Center,2));constant(g,3,1);auto delta=defaultNode(NodeKind::MouseDelta,4);delta.parameters["legacy_center"]=1;g.nodes.push_back(delta);g.nodes.push_back(defaultNode(NodeKind::NormalizeFps,5));g.nodes.push_back(defaultNode(NodeKind::CaptureFps,6));g.nodes.push_back(defaultNode(NodeKind::AimOutput,7));g.links={{1,0,7,0},{2,0,4,0},{3,0,4,1},{4,0,5,0},{6,0,5,1},{5,0,7,1}};
-    f.context.captureFps=40;f.context.mouseDelta=[](Point,double,Point,const Node&){Movement m;m.steps={{2,0}};m.preciseCounts={2.99,0};m.hasPreciseCounts=true;m.pixelScaleX=2;m.pixelScaleY=3;return m;};publish(s,w);auto a=s.evaluate(f.context);require(a.aim&&a.movement.steps[0].dx==2,"FPS scaling must precede original truncation");require(a.movement.pixelScaleX==2&&!a.movement.hasPreciseCounts,"Calibration metadata must survive normalization");
+    f.context.captureFps=40;f.context.mouseDelta=[](Point,double,Point,const Node&){Movement m;m.steps={{2,0}};m.preciseCounts={2.99,0};m.hasPreciseCounts=true;m.pixelScaleX=2;m.pixelScaleY=3;return m;};publish(s,w);auto a=s.evaluate(f.context);require(a.aim&&a.movement.steps[0].dx==2,"FPS scaling must precede original truncation");require(a.movement.pixelScaleX==2&&a.movement.hasPreciseCounts&&std::abs(a.movement.preciseCounts.x-2.2425)<1e-8,"Calibration metadata must survive normalization");
+    node(g,5).parameters["preserve_fraction"]=0;publish(s,w);
+    require(!s.evaluate(f.context).movement.hasPreciseCounts,"Explicit legacy truncation must survive");
+    auto starter=defaults();
+    auto& aim=starter.graphs[0];
+    require(parameter(node(aim,18),"kalman_enabled")==0,"Motion estimation defaults off");
+    require(parameter(node(aim,32),"enabled")==0,"Camera compensation defaults off");
+    require(parameter(node(aim,33),"preserve_fraction")==1,"Carry defaults on");
     auto& r=w.graphs[2];constant(r,1,2);constant(r,2,0.25);r.nodes.push_back(defaultNode(NodeKind::Pulse,3));constant(r,4,5);r.nodes.push_back(defaultNode(NodeKind::RecoilOutput,5));r.links={{1,0,3,0},{2,0,3,1},{3,0,5,0},{4,0,5,1}};publish(s,w);f.context.elapsedSeconds=0.49;require(s.evaluate(f.context).recoil,"Pulse duty interval must be active");f.context.elapsedSeconds=0.5;require(!s.evaluate(f.context).recoil,"Pulse boundary must turn off");
 }
 struct VisionFixture
@@ -614,7 +646,7 @@ void testDisableIsDistinctFromBypassAndPersists()
 int main()
 {
     const auto run=[](const char* name,auto test){try{test();}catch(const std::exception& error){throw std::runtime_error(std::string(name)+": "+error.what());}};
-    try{run("testStandardOutputTelemetryIncludesMovementBatches",testStandardOutputTelemetryIncludesMovementBatches);run("testStandardPercentageFovSurvivesMissingInputs",testStandardPercentageFovSurvivesMissingInputs);run("testStandardOutputsPreserveEnableErrors",testStandardOutputsPreserveEnableErrors);}
+    try{run("testAimKeyOverrides",testAimKeyOverrides);run("testStandardOutputTelemetryIncludesMovementBatches",testStandardOutputTelemetryIncludesMovementBatches);run("testStandardPercentageFovSurvivesMissingInputs",testStandardPercentageFovSurvivesMissingInputs);run("testStandardOutputsPreserveEnableErrors",testStandardOutputsPreserveEnableErrors);}
     catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}
     try{run("testPredictionDrawingExampleAndRetainedMotion",testPredictionDrawingExampleAndRetainedMotion);run("testDrawingPredictionGeometryCachingAndGates",testDrawingPredictionGeometryCachingAndGates);run("testDrawingListsLimitsNamedValuesAndPersistence",testDrawingListsLimitsNamedValuesAndPersistence);run("testPointTrailSamplingResetAndKey",testPointTrailSamplingResetAndKey);run("testDrawingNativeProjectionStyleAndBudget",testDrawingNativeProjectionStyleAndBudget);}
     catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}

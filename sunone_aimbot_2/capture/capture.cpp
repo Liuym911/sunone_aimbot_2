@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "capture.h"
+#include "calibration_frames.h"
 #include "nodes/vision_runtime.h"
 #ifdef USE_CUDA
 #include "trt_detector.h"
@@ -703,7 +704,7 @@ void captureThread(int CAPTURE_WIDTH, int CAPTURE_HEIGHT)
 #ifdef USE_CUDA
             // Visible Preview/dataset nodes request CPU pixels lazily from the
             // graph frame. The retired global preview must not download every frame.
-            const bool needCpuCopyFromGpu = false;
+            const bool needCpuCopyFromGpu = VisualCalibration::wantsFrame();
 #endif
 
             cv::Mat sourceCpu;
@@ -766,15 +767,20 @@ void captureThread(int CAPTURE_WIDTH, int CAPTURE_HEIGHT)
                         captureGpuMissedFramesTotal.fetch_add(missed, std::memory_order_relaxed);
                         countDdaFrameInfo(ddaFrameInfo);
                         frameTimestamp = std::chrono::steady_clock::now();
+                        if (needCpuCopyFromGpu)
+                        {
+                            try {
+                                cv::Mat sample;
+                                capturedGpu.download(sample);
+                                VisualCalibration::submit(sample,frameTimestamp);
+                                cudaDiag.gpuCpuCopies++;
+                            } catch (const cv::Exception&) { /* session watchdog handles missing frames */ }
+                        }
                         trt_detector.processFrameGpu(capturedGpu, frameTimestamp);
                         cudaDiag.gpuSubmitted++;
                         frameSubmittedToDetector = true;
 
-                        if (needCpuCopyFromGpu)
-                        {
-                            capturedGpu.download(sourceCpu);
-                            cudaDiag.gpuCpuCopies++;
-                        }
+
                     }
                     else
                     {
@@ -889,6 +895,11 @@ void captureThread(int CAPTURE_WIDTH, int CAPTURE_HEIGHT)
                     }
                 }
 
+                if (VisualCalibration::wantsFrame())
+                {
+                    try { VisualCalibration::submit(sourceCpu,frameTimestamp); }
+                    catch (const cv::Exception&) { /* session watchdog handles missing frames */ }
+                }
                 detectionFrame = sourceCpu;
 
 #ifdef USE_CUDA

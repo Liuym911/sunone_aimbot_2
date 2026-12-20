@@ -66,6 +66,7 @@ const std::vector<ApplicationField>& applicationFields()
         FIELD(input_method,"input",0,0,false,Config::inputMethods());
         FIELD(ferrum_serial_port,"input",0,0);FIELD(ferrum_legacy_port,"input",0,0);FIELD(ferrum_legacy_baud,"input",9600,3000000);
         FIELD(ferrum_ip,"input",0,0);FIELD(ferrum_port,"input",0,0);FIELD(ferrum_uuid,"input",0,0);
+        FIELD(cat_native_ip,"input",0,0);FIELD(cat_native_port,"input",0,0);FIELD(cat_native_uuid,"input",0,0);
         FIELD(catbox_ip,"input",0,0);FIELD(catbox_port,"input",0,0);FIELD(catbox_uuid,"input",0,0);
         FIELD(kmbox_net_ip,"input",0,0);FIELD(kmbox_net_port,"input",0,0);FIELD(kmbox_net_uuid,"input",0,0);
         FIELD(button_targeting,"hotkeys",0,0);FIELD(button_shoot,"hotkeys",0,0);FIELD(button_zoom,"hotkeys",0,0);FIELD(button_exit,"hotkeys",0,0);
@@ -98,7 +99,7 @@ JsonObject applicationSnapshot()
         fields.Append(item);
     }
     for(const auto& key:key_names)keys.Append(JsonValue::CreateStringValue(winrt::to_hstring(key)));
-    for(const char* tab:{"input","hotkeys","overlay","system","export","stats","debug"})tabs.Append(JsonValue::CreateStringValue(winrt::to_hstring(tab)));
+    for(const char* tab:{"aim_settings","recoil_settings","trigger_settings","input","hotkeys","overlay","system","export","calibration","stats","debug"})tabs.Append(JsonValue::CreateStringValue(winrt::to_hstring(tab)));
     put(result,L"fields",fields);put(result,L"key_choices",keys);put(result,L"tabs",tabs);
     const auto state=Overlay_AgentState();JsonObject overlay;put(overlay,L"visible",state.visible);put(overlay,L"paused",state.paused);put(overlay,L"preview",state.preview);put(overlay,L"window_mode",state.windowMode);put(overlay,L"tab",state.tab);put(overlay,L"workflow",state.workflow);put(result,L"state",overlay);
 #ifdef USE_CUDA

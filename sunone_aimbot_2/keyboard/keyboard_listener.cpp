@@ -89,7 +89,7 @@ bool isZoomingActiveFromDevices()
     return activeMouseInputOwner && activeMouseInputOwner->isOpen() && activeMouseInputOwner->zoomingActive();
 }
 
-bool isAnyKeyPressedInternal(const std::vector<std::string>& keys)
+bool isAnyKeyPressedInternal(const std::vector<std::string>& keys,int* selected=nullptr)
 {
     bool usePhysicalDevice = false;
 
@@ -99,8 +99,9 @@ bool isAnyKeyPressedInternal(const std::vector<std::string>& keys)
     if (input && input->isOpen() && input->hasPhysicalButtonState())
         usePhysicalDevice = true;
 
-    for (const auto& key_name : keys)
+    for (size_t k=0;k<keys.size();++k)
     {
+        const auto& key_name=keys[k];
         int key_code = KeyCodes::getKeyCode(key_name);
         bool pressed = false;
 
@@ -122,7 +123,7 @@ bool isAnyKeyPressedInternal(const std::vector<std::string>& keys)
             }
         }
 
-        if (pressed) return true;
+        if (pressed){if(selected)*selected=static_cast<int>(k);return true;}
     }
     return false;
 }
@@ -152,8 +153,11 @@ void keyboardListener()
 
         // Publish physical inputs. Activation policy belongs to the graphs.
         const bool operationalInput = !editorInputCaptured.load();
-        aiming = operationalInput && (isAnyKeyPressedInternal(cfg.buttonTargeting) ||
+        int row=AimKeys::Device;
+        const bool held=operationalInput && (isAnyKeyPressedInternal(cfg.buttonTargeting,&row) ||
             isAimingActiveFromDevices());
+        AimKeys::pressedRow.store(held?row:AimKeys::Released);
+        aiming = held;
 
         // Shooting
         shooting = operationalInput && (isAnyKeyPressedInternal(cfg.buttonShoot) ||

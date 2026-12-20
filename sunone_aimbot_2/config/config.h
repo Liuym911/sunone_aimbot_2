@@ -5,13 +5,14 @@
 #include <vector>
 #include <unordered_map>
 #include <utility>
+#include "aim_key_profile.h"
 
 class Config
 {
 public:
     static const std::vector<std::string>& inputMethods()
     {
-        static const std::vector<std::string> methods{ "OFF", "KMBOX_NET", "FERRUM", "FERRUM_SERIAL", "FERRUM_LEGACY", "CATBOX_KM_NET" };
+        static const std::vector<std::string> methods{ "OFF", "KMBOX_NET", "FERRUM", "FERRUM_SERIAL", "FERRUM_LEGACY", "CATBOX_KM_NET", "CATBOX_NATIVE" };
         return methods;
     }
 
@@ -106,6 +107,7 @@ public:
     std::string ferrum_ip;
     std::string ferrum_port;
     std::string ferrum_uuid;
+    std::string cat_native_ip, cat_native_port, cat_native_uuid;
     std::string catbox_ip;
     std::string catbox_port;
     std::string catbox_uuid;
@@ -156,6 +158,7 @@ public:
     int systemMemoryReserveMB;
 
     // Buttons
+    AimKeys::Profiles aimKeyProfiles;
     std::vector<std::string> button_targeting;
     std::vector<std::string> button_shoot;
     std::vector<std::string> button_zoom;

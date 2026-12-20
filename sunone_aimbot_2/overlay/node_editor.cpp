@@ -4770,7 +4770,7 @@ void canvas(Graph& graph, int index)
     tieInspector(graph,index);
     if(showProperties)propertiesPanel(graph,index,ImVec2(dockProperties?end.x+8:end.x-propertyWidth-8,origin.y),ImVec2(propertyWidth,size.y));
 }
-void drawEditor(int index)
+void ensureEditorDraft()
 {
     if (!editor.initialized)
     {
@@ -4788,6 +4788,10 @@ void drawEditor(int index)
         editor.draft=service().workspace();editor.observedRevision=service().revision();
         editor.undo.clear();editor.redo.clear();cancelGestures();
     }
+}
+void drawEditor(int index)
+{
+    ensureEditorDraft();
     if(editor.resizeNode&&!ImGui::IsMouseDown(ImGuiMouseButton_Left)&&!ImGui::IsMouseReleased(ImGuiMouseButton_Left))finishNodeResize(false);
     if (editor.activeGraph != index)NodeEditor_EndInteraction();
     else if(!editor.keyboardMove&&!editor.keyboardWire&&!ImGui::IsMouseDown(ImGuiMouseButton_Left)&&!ImGui::IsMouseReleased(ImGuiMouseButton_Left))cancelLeftGesture();
@@ -5344,3 +5348,30 @@ void draw_node_auto_shoot() { draw_node_workflow(2); }
 void draw_node_recoil() { draw_node_workflow(3); }
 #include "overlay/node_mcp.inl"
 void draw_node_vision() { draw_node_workflow(4); }
+
+#include "nodes/calibration_profile.h"
+bool NodeEditor_ApplyCalibration(const VisualCalibration::Profile& original,double yaw,double pitch,
+                                 unsigned long long revision,std::string& error)
+{
+    using namespace NodeGraph;
+    if(editor.loadFailed||service().revision()!=revision){error="工作流已变化，请重新校准。";return false;}
+    auto updated=service().workspace();
+    if(!VisualCalibration::changeProfile(updated,original,yaw,pitch)){error="校准参数无效或原值已变化。";return false;}
+    // Validate and write through a separate service so a disk failure leaves the live graph untouched.
+    Service staged;
+    if(!staged.publish(updated,error)||!service().save("node_graphs.before-calibration.ini",error)||
+       !staged.save(GraphFile,error))return false;
+    auto before=service().workspace();
+    if(!service().publish(updated,error)){
+        std::string rollbackError;
+        if(!service().save(GraphFile,rollbackError))error+=" "+rollbackError;
+        return false;
+    }
+    rememberSnapshot(before);
+    editor.draft=std::move(updated);editor.initialized=true;editor.observedRevision=service().revision();
+    editor.dirty=false;editor.saveFailed=false;editor.error=false;editor.message.clear();
+    return true;
+}
+
+#include "aim_settings.inl"
+#include "firing_settings.inl"

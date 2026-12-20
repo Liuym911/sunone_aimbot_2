@@ -92,18 +92,18 @@ function Initialize-BuildCheck {
     }
     $repo = Get-RepoRoot
     $modules = Resolve-RepoPath 'sunone_aimbot_2\modules'
-    $vsUrl = 'https://visualstudio.microsoft.com/zh-hans/downloads/'
+    $vsUrl = 'https://visualstudio.microsoft.com/zh-hans/downloads/#acc-2-btn'
     $cudaUrl = 'https://developer.nvidia.com/cuda-13-2-0-download-archive'
     $trtUrl = 'https://developer.nvidia.com/tensorrt/download/10x'
     $vsName = 'Visual Studio C++ x64'
-    $vsHint = '安装 Visual Studio Build Tools，默认位置即可。在 Installer 中勾选“使用 C++ 的桌面开发”。'
+    $vsHint = '在微软网页展开“02 用于 Visual Studio 的工具”，找到“Visual Studio 2026 生成工具”并点击下载。已安装 Build Tools 可在 Visual Studio Installer 选择“修改”。安装到默认位置，勾选“使用 C++ 的桌面开发”。'
     if ($Cuda) {
         $vsName += ' / MSVC 14.44'
         $vsHint += ' 在“单个组件”搜索 14.44，勾选 MSVC v143 x64/x86 生成工具。'
     }
     Write-Host "===== 编译环境检查  $repo ====="
     $vs = Initialize-BuildTools $Cuda
-    $compiler = if ($vs) { $env:PINNED_CL }
+    $compiler = if ($vs) { $env:PINNED_CL } else { $null }
     Report $vsName $compiler $vsHint $vsUrl
     $sdk = if ($vs -and (Get-CommandPath rc.exe) -and (Get-CommandPath mt.exe) -and $env:WindowsSdkDir -and $env:WindowsSDKVersion) {
         $inc = Join-Path $env:WindowsSdkDir ("Include\" + $env:WindowsSDKVersion.TrimEnd('\'))

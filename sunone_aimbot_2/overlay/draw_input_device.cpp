@@ -1,3 +1,6 @@
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #define WIN32_LEAN_AND_MEAN
 #define _WINSOCKAPI_
 #include <winsock2.h>
@@ -6,7 +9,11 @@
 #include <algorithm>
 #include <cstring>
 #include "imgui/imgui.h"
-#include "sunone_aimbot_2.h"
+#include "config.h"
+#include "runtime/input_state.h"
+#include "mouse/MouseInput.h"
+#include "mouse/kmboxNetConnection.h"
+extern std::unique_ptr<IMouseInput> activeMouseInputOwner;
 #include "overlay/draw_settings.h"
 #include "overlay/config_dirty.h"
 #include "overlay/ui_sections.h"
@@ -28,6 +35,7 @@ void draw_input_device()
             else if (item == "FERRUM") method_items.push_back("Ferrum（网络 · KMBox Net）");
             else if (item == "FERRUM_SERIAL") method_items.push_back("Ferrum（App 串口）");
             else if (item == "FERRUM_LEGACY") method_items.push_back("Ferrum（旧版直连串口）");
+            else if (item == "CATBOX_NATIVE") method_items.push_back("CAT BOX（一代 CAT 原生网络）");
             else if (item == "CATBOX_KM_NET") method_items.push_back("CAT BOX（仅 KMBox Net 兼容模式）");
             else method_items.push_back(item.c_str());
         }
@@ -101,15 +109,17 @@ void draw_input_device()
             ImGui::TextUnformatted(ready ? "串口已连接，版本检查通过" : "串口未连接或版本未确认");
         }
         else if (config.input_method == "KMBOX_NET" || config.input_method == "FERRUM" ||
-                 config.input_method == "CATBOX_KM_NET")
+                 config.input_method == "CATBOX_KM_NET" || config.input_method == "CATBOX_NATIVE")
         {
             const bool ferrum = config.input_method == "FERRUM";
-            const bool catbox = config.input_method == "CATBOX_KM_NET";
+            const bool nativeCat = config.input_method == "CATBOX_NATIVE";
+            const bool catbox = nativeCat || config.input_method == "CATBOX_KM_NET";
             if (ferrum) ImGui::TextWrapped("请填写 Ferrum App 的 Net API 参数。");
-            if (catbox) ImGui::TextWrapped("仅供已确认支持 KMBox Net 的固件使用。未接入 CAT BOX 原生网络或 HID 协议。");
-            auto& target_ip = ferrum ? config.ferrum_ip : catbox ? config.catbox_ip : config.kmbox_net_ip;
-            auto& target_port = ferrum ? config.ferrum_port : catbox ? config.catbox_port : config.kmbox_net_port;
-            auto& target_uuid = ferrum ? config.ferrum_uuid : catbox ? config.catbox_uuid : config.kmbox_net_uuid;
+            if (nativeCat) ImGui::TextWrapped("一代盒子请选择 CAT 协议，填写设备显示的 IPv4、UDP 端口和 8 位 UUID。请关闭占用同一端口的软件。");
+            else if (catbox) ImGui::TextWrapped("兼容模式仅供已切换到 KmNet 协议的盒子使用。");
+            auto& target_ip = nativeCat ? config.cat_native_ip : ferrum ? config.ferrum_ip : catbox ? config.catbox_ip : config.kmbox_net_ip;
+            auto& target_port = nativeCat ? config.cat_native_port : ferrum ? config.ferrum_port : catbox ? config.catbox_port : config.kmbox_net_port;
+            auto& target_uuid = nativeCat ? config.cat_native_uuid : ferrum ? config.ferrum_uuid : catbox ? config.catbox_uuid : config.kmbox_net_uuid;
             static std::string last_method;
             static char ip[32] = "";
             static char port[8] = "";
@@ -156,11 +166,8 @@ void draw_input_device()
             bool kmboxNetConnected = false;
             {
                 std::lock_guard<std::mutex> lock(inputDevicesMutex);
-                KmboxNetConnection* device =
-                    activeMouseInputOwner && config.input_method == activeMouseInputOwner->name()
-                    ? activeMouseInputOwner->kmboxNet()
-                    : nullptr;
-                kmboxNetConnected = device && device->isOpen();
+                kmboxNetConnected = activeMouseInputOwner && config.input_method == activeMouseInputOwner->name()
+                    && activeMouseInputOwner->isOpen() && !input_method_changed.load();
             }
 
             if (kmboxNetConnected)
@@ -169,7 +176,7 @@ void draw_input_device()
             }
             else
             {
-                ImGui::TextColored(ImVec4(255, 0, 0, 255), "网络设备未连接");
+                ImGui::TextColored(ImVec4(255, 0, 0, 255), nativeCat ? "未连接，请检查 CAT 协议、端口占用及防火墙后重连" : "网络设备未连接");
             }
 
             if (!kmboxNetConnected)

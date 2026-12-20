@@ -99,6 +99,7 @@ void mouseThreadFunction(MouseThread& mouseThread)
     std::unordered_map<int,MotionCache> motionCache;
     double observationDelaySeconds=0;
     std::unordered_map<int, NodeGraph::Movement> windCache;
+    AimKeys::Snapshot previousProfile;
     bool inputWasCaptured = false;
     double recoilRemainder = 0.0;
 
@@ -119,15 +120,19 @@ void mouseThreadFunction(MouseThread& mouseThread)
     {
         bool hasNewDetection = false;
         int detectionResolution = 0;
+        const int row=AimKeys::pressedRow.load();
+        const bool aimingNow=row==AimKeys::Legacy?aiming.load():row!=AimKeys::Released;
+        AimKeys::Snapshot profile;
+        {
+            std::lock_guard<std::mutex> cfgLock(configMutex);
+            detectionResolution=config.detection_resolution;
+            if(aimingNow&&row>=0&&row<int(config.button_targeting.size()))
+                profile=AimKeys::lookup(config.aimKeyProfiles,config.button_targeting[row]);
+        }
+
         bool pausedNow = false;
         std::uint64_t observationGeneration = controlGeneration;
 
-        {
-            std::lock_guard<std::mutex> cfgLock(configMutex);
-            detectionResolution = config.detection_resolution;
-        }
-
-        const bool aimingNow = aiming.load();
 
         {
             std::unique_lock<std::mutex> lock(detectionBuffer.mutex);
@@ -161,6 +166,20 @@ void mouseThreadFunction(MouseThread& mouseThread)
             }
         }
 
+        if(profile!=previousProfile){
+            // Only invalidate Aim caches. Preserve the independent recoil and shoot state.
+            const auto pages=NodeGraph::service().workspaceMetadata();
+            for(auto it=selectionStates.begin();it!=selectionStates.end();){
+                const auto page=static_cast<size_t>(it->first/NodeGraph::NodeKeyStride);
+                if(page>=pages.graphs.size()||pages.graphs[page].kind==NodeGraph::GraphKind::Aim)
+                    it=selectionStates.erase(it);
+                else ++it;
+            }
+            predictionCache.clear();motionCache.clear();windCache.clear();
+            mouseThread.clearFuturePositions();
+            mouseThread.resetPrediction();
+            previousProfile=profile;
+        }
         mouseThread.setDetectionGeneration(observationGeneration);
         if (observationGeneration != controlGeneration)
         {
@@ -213,6 +232,7 @@ void mouseThreadFunction(MouseThread& mouseThread)
         context.inputCaptured = editorInputCaptured.load();
         context.inputCapturedNow = []{return editorInputCaptured.load();};
         context.aimHeld = aimingNow;
+        context.aimKeyProfile=profile;
         context.shootHeld = shooting.load();
         context.zoomHeld = zooming.load();
         context.controlActive = graphAimActive.load();
@@ -225,6 +245,7 @@ void mouseThreadFunction(MouseThread& mouseThread)
         if(hasNewDetection)observationDelaySeconds=std::clamp(std::chrono::duration<double>(std::chrono::steady_clock::now()-detectionTimestamp).count(),0.0,0.35);
         context.observationDelaySeconds=observationDelaySeconds;
 
+        bool trackChanged=false;
         context.selectTarget = [&](int nodeKey,const NodeGraph::DetectionStream& stream,bool lockTarget,const NodeGraph::Node& node) {
             NodeGraph::TargetData selected;
             if(!stream || stream->generation!=controlGeneration) return selected;
@@ -269,6 +290,7 @@ void mouseThreadFunction(MouseThread& mouseThread)
                     LockedTargetInfo info;
                     if(state.tracker.getLockedTarget(info))
                     {
+                        if(hadTarget && previousTrackId!=info.trackId)trackChanged=true;
                         state.target=info.target;state.trackId=info.trackId;state.observed=info.observedThisFrame;
                         state.confidence=info.confidence;state.velocityX=info.velocityX;state.velocityY=info.velocityY;state.missedFrames=info.missedFrames;
                         state.moveEligible=state.observed||allowPredictedOnlyMove(previousTrackId,hadTarget,info,captureFps.load());
@@ -397,7 +419,12 @@ void mouseThreadFunction(MouseThread& mouseThread)
         graphAimActive = actions.valid && actions.aim;
 
         if (actions.valid && actions.aim && hasNewDetection)
-            for(const auto& movement:actions.movements)mouseThread.dispatchGraphMovement(movement);
+        {
+            if(trackChanged || actions.movements.empty())mouseThread.clearQueuedMoves();
+            // Independent output branches must never share a fractional remainder.
+            const double fps=actions.movements.size()==1?context.captureFps:0;
+            for(const auto& movement:actions.movements)mouseThread.dispatchGraphMovement(movement,fps);
+        }
         else if (!actions.valid || !actions.aim)
             mouseThread.clearQueuedMoves();
 

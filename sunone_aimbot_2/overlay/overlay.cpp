@@ -41,6 +41,13 @@
 #include "nodes/preview_image.h"
 #include <opencv2/imgproc.hpp>
 #include "runtime/input_state.h"
+#include "mouse/MouseInput.h"
+#include "capture/calibration_frames.h"
+#include "nodes/calibration_profile.h"
+#include "overlay/node_preview.h"
+#include <fstream>
+extern std::unique_ptr<IMouseInput> activeMouseInputOwner;
+extern std::atomic<int> captureFps;
 #include "include/other_tools.h"
 #include "config.h"
 #include "keycodes.h"
@@ -392,12 +399,23 @@ struct OverlayTabItem
     SidebarIconKind icon;
 };
 
+#include "mouse_calibration.inl"
+
+void Overlay_EditAimKey(const std::string& key)
+{
+    AimKeyEditor::selected=key;
+    g_activeOverlayTab=static_cast<int>(NodeGraph::GraphCount); // First control page
+}
+
 static const OverlayTabItem kOverlayTabs[] = {
     { "瞄准工作流",     "节点",   "选择目标、预测位置和控制移动。",             draw_node_aim,                SidebarIconKind::Crosshair },
     { "自动射击",    "节点",   "设置自动射击条件。",                  draw_node_auto_shoot,         SidebarIconKind::Spark },
     { "后坐力",        "节点",   "设置后坐力补偿及其触发条件。",           draw_node_recoil,             SidebarIconKind::Curve },
     { "视觉",        "节点",   "采集画面、模型推理、筛选、深度和视觉输出。",draw_node_vision,             SidebarIconKind::Camera },
 
+    { "瞄准设置",  "控制", "编辑速度、目标偏移、预判和共享标定。",draw_aim_settings, SidebarIconKind::Crosshair },
+    { "压枪设置",  "控制", "调整后坐力开关和垂直补偿强度。",draw_recoil_settings, SidebarIconKind::Curve },
+    { "扳机设置",  "控制", "调整自动射击开关、触发范围和目标筛选。",draw_trigger_settings, SidebarIconKind::Spark },
     { "输入设备",  "控制", "鼠标后端、设备连接和重连设置。",draw_input_device,             SidebarIconKind::Mouse },
     { "快捷键",       "控制", "设置瞄准、射击和运行控制快捷键。",  draw_buttons,                 SidebarIconKind::Keyboard },
     { "悬浮层",       "控制", "调整悬浮层外观和隐私设置。",             draw_overlay,                 SidebarIconKind::Sliders },
@@ -405,6 +423,7 @@ static const OverlayTabItem kOverlayTabs[] = {
     { "系统",       "控制", "启动时预留 CPU、内存和显存。",             draw_system,                  SidebarIconKind::Monitor },
     { "导出",        "工具",   "构建目标检测和深度估计的 TensorRT 引擎。",              draw_model_export,            SidebarIconKind::Chip },
 
+    { "鼠标校准", "工具", "测量鼠标移动与画面响应，手动确认后应用。", VisualCalibration::draw, SidebarIconKind::Mouse },
     { "统计",         "监控", "查看性能、采集来源和耗时图表。",      draw_stats,                   SidebarIconKind::Bars },
     { "调试",         "监控", "查看工作流状态和跟踪器诊断信息。",        draw_debug,                   SidebarIconKind::Debug },
 };
@@ -960,7 +979,7 @@ static void SetOverlayVisible(bool visible)
     }
     else
     {
-        editorInputCaptured.store(false);
+        editorInputCaptured.store(VisualCalibration::sampling.load());
         NodeEditor_EndInteraction();
         NodeEditor_Flush();
         StoreOverlayWindowGeometry(g_hwnd, true);
@@ -1281,10 +1300,10 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
     if(msg==WM_ACTIVATE)
     {
         if(LOWORD(wParam)==WA_INACTIVE)NodeEditor_EndInteraction();
-        editorInputCaptured.store(g_overlayVisible&&LOWORD(wParam)!=WA_INACTIVE);
+        editorInputCaptured.store(VisualCalibration::sampling.load()||(g_overlayVisible&&LOWORD(wParam)!=WA_INACTIVE));
     }
     else if(msg==WM_DESTROY)
-        editorInputCaptured.store(false);
+        editorInputCaptured.store(VisualCalibration::sampling.load());
     switch (msg)
     {
         case WM_CLOSE:
@@ -1600,7 +1619,7 @@ static HRESULT RenderOverlayFrame(bool allowAutoResize, bool allowConfigSave)
     ImGui_ImplWin32_NewFrame();
     NodeEditor_PrepareFrame();
     ImGui::NewFrame();
-    editorInputCaptured.store(g_overlayVisible&&OverlayOwnsForegroundInput());
+    editorInputCaptured.store(VisualCalibration::sampling.load()||(g_overlayVisible&&OverlayOwnsForegroundInput()));
 
     float sidebarLabelWidth = 0.0f;
     for (const auto& tab : kOverlayTabs)
@@ -1815,6 +1834,8 @@ static HRESULT RenderOverlayFrame(bool allowAutoResize, bool allowConfigSave)
 
         if(g_activeOverlayTab<0)draw_node_workflow(-g_activeOverlayTab);else kOverlayTabs[g_activeOverlayTab].draw();
 
+        if(!graphTab&&kOverlayTabs[g_activeOverlayTab].draw==draw_input_device)
+            VisualCalibration::drawMoveTest();
         contentExtraW = ImGui::GetScrollMaxX();
         ImGui::EndChild();
         ImGui::PopStyleColor(2);
@@ -1862,7 +1883,7 @@ static HRESULT RenderOverlayFrame(bool allowAutoResize, bool allowConfigSave)
     const bool uiOwnsInput=ImGui::IsWindowFocused(ImGuiFocusedFlags_AnyWindow)||
         ImGui::IsWindowHovered(ImGuiHoveredFlags_AnyWindow)||ImGui::IsAnyItemActive()||
         input.WantCaptureMouse||input.WantCaptureKeyboard||input.WantTextInput;
-    editorInputCaptured.store(g_overlayVisible&&OverlayOwnsForegroundInput()&&uiOwnsInput);
+    editorInputCaptured.store(VisualCalibration::sampling.load()||(g_overlayVisible&&OverlayOwnsForegroundInput()&&uiOwnsInput));
     ImGui::Render();
 
     const float clear_color_with_alpha[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
@@ -1949,16 +1970,21 @@ void OverlayThread()
         }
 
         const bool overlayHotkeyDown = isAnyKeyPressedWin32Only(overlayCfg.buttonOpenOverlay);
-        if (overlayHotkeyDown && !overlayHotkeyWasDown)
-        {
-            SetOverlayVisible(!g_overlayVisible);
-        }
+        const bool toggle=overlayHotkeyDown&&!overlayHotkeyWasDown;
+        VisualCalibration::tickMoveTest(toggle||g_activeOverlayTab<0||
+            g_activeOverlayTab>=int(sizeof(kOverlayTabs)/sizeof(kOverlayTabs[0]))||
+            kOverlayTabs[g_activeOverlayTab].draw!=draw_input_device);
+        if(VisualCalibration::sampling.load())VisualCalibration::tick(toggle);
+        else if(toggle)SetOverlayVisible(!g_overlayVisible);
+        VisualCalibration::previewing.store(g_overlayVisible && !g_overlayPreview &&
+            g_activeOverlayTab>=0 && g_activeOverlayTab<int(sizeof(kOverlayTabs)/sizeof(kOverlayTabs[0])) &&
+            kOverlayTabs[g_activeOverlayTab].draw==VisualCalibration::draw && VisualCalibration::showPreview);
         overlayHotkeyWasDown = overlayHotkeyDown;
-        editorInputCaptured.store(g_overlayVisible&&OverlayOwnsForegroundInput());
+        editorInputCaptured.store(VisualCalibration::sampling.load()||(g_overlayVisible&&OverlayOwnsForegroundInput()));
 
         if (!g_overlayVisible)
         {
-            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            std::this_thread::sleep_for(std::chrono::milliseconds(VisualCalibration::sampling.load()?2:10));
             continue;
         }
 
@@ -1969,10 +1995,12 @@ void OverlayThread()
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
 
+    VisualCalibration::closeProgress();
+    VisualCalibration::sampling.store(false);VisualCalibration::previewing.store(false);
     WorkflowMcp::stop();
     NodeEditor_EndInteraction();
     NodeGraph::service().setTelemetryEnabled(false);
-    editorInputCaptured.store(false);
+    editorInputCaptured.store(VisualCalibration::sampling.load());
     {
         if (!g_overlayPreview) StoreOverlayWindowGeometry(g_hwnd, true);
         std::lock_guard<std::mutex> lock(configMutex);
@@ -2007,8 +2035,8 @@ AgentApplicationState Overlay_AgentState()
 {
     AgentApplicationState state;state.visible=g_overlayVisible;state.preview=g_overlayPreview;state.paused=detectionBuffer.isPaused();state.workflow=ActiveWorkflowId();
     state.windowMode=g_windowPresentation.mode==OverlayWindowGeometry::Mode::Windowed?"windowed":g_windowPresentation.mode==OverlayWindowGeometry::Mode::Maximized?"maximized":"fullscreen";
-    const char* tabs[]={"input","hotkeys","overlay","system","export","stats","debug"};
-    state.tab=state.workflow?"workflow":tabs[std::clamp(g_activeOverlayTab-4,0,6)];return state;
+    const char* tabs[]={"aim_settings","recoil_settings","trigger_settings","input","hotkeys","overlay","system","export","calibration","stats","debug"};
+    state.tab=state.workflow?"workflow":tabs[std::clamp(g_activeOverlayTab-4,0,static_cast<int>(sizeof(tabs)/sizeof(tabs[0]))-1)];return state;
 }
 bool Overlay_AgentAction(const std::string& action,const std::string& tab,std::string& error)
 {
@@ -2021,7 +2049,7 @@ bool Overlay_AgentAction(const std::string& action,const std::string& tab,std::s
     else if(action=="reconnect_input")input_method_changed=true;
     else if(action=="select_tab")
     {
-        const std::vector<std::string> tabs={"input","hotkeys","overlay","system","export","stats","debug"};const auto found=std::find(tabs.begin(),tabs.end(),tab);
+        const std::vector<std::string> tabs={"aim_settings","recoil_settings","trigger_settings","input","hotkeys","overlay","system","export","calibration","stats","debug"};const auto found=std::find(tabs.begin(),tabs.end(),tab);
         if(found==tabs.end()){error="Unknown application tab. Use get_application.tabs.";return false;}
         NodeEditor_EndInteraction();g_activeOverlayTab=4+static_cast<int>(found-tabs.begin());
     }

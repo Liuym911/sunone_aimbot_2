@@ -2,6 +2,7 @@
 #define SUNONE_NODE_GRAPH_H
 
 #include <array>
+#include "../config/aim_key_profile.h"
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -395,6 +396,7 @@ struct Context
     std::function<bool(int nodeKey,const FrameStream&,const Node&)> screenshot;
     std::function<Preview(const Value&,const DetectionStream&,const Node&)> preview;
     std::function<std::string(int nodeKey)> nodeError;
+    AimKeys::Snapshot aimKeyProfile;
 };
 struct Actions
 {

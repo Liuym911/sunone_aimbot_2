@@ -30,6 +30,7 @@
 #include <unordered_map>
 
 #include "MouseInput.h"
+#include "output_timing.h"
 #include "aim_kalman.h"
 #include "nodes/node_graph.h"
 
@@ -44,9 +45,11 @@ private:
 
     IMouseInput* mouseInput;
 
-    void sendMovementToDriver(int dx, int dy, std::uint64_t detectionGeneration,
+    bool sendMovementToDriver(int dx, int dy, std::uint64_t detectionGeneration,
         double pixelScaleX = 0.0, double pixelScaleY = 0.0);
 
+    MouseOutput::Carry carry; // protected by queueMtx
+    std::atomic<bool> nativeCat{false};
     struct Move
     {
         int dx;
@@ -55,6 +58,7 @@ private:
         std::uint64_t queueGeneration;
         double pixelScaleX = 0.0;
         double pixelScaleY = 0.0;
+        MouseOutput::Schedule timing;
     };
 
     std::queue<Move>              moveQueue;
@@ -168,7 +172,7 @@ public:
         std::chrono::steady_clock::time_point observationTime,const NodeGraph::Node& node,bool reset);
     std::vector<std::pair<double,double>> graphFuturePositions(int nodeKey, int frames) const;
     void retainGraphStates(const std::vector<int>& predictionKeys, const std::vector<int>& windKeys);
-    void dispatchGraphMovement(const NodeGraph::Movement& movement);
+    void dispatchGraphMovement(const NodeGraph::Movement& movement, double fps=0);
     void dispatchGraphRecoil(int counts, double pixelsPerCount);
     void clearQueuedMoves();
     void pressMouse();

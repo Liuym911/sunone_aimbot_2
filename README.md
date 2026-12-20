@@ -1,4 +1,4 @@
-V5 Windows 编译请先阅读[新电脑测试说明](新电脑测试说明.txt)。
+V6 Windows 编译请先阅读[新电脑测试说明](新电脑测试说明.txt)。
 
 GitHub 源码不包含完整离线包附带的 Ninja、MinGit、SimpleIni.h、serial、OpenCV 源码和下载缓存。首次克隆后，在项目根目录运行 `build_cuda.bat -CheckOnly` 或 `build_dml.bat -CheckOnly`，按提示补齐依赖。
 

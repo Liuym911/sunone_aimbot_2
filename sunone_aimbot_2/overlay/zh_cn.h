@@ -444,7 +444,7 @@ inline const char* text(const char* value)
         {"Radius percent (0 uses pixels)", "半径百分比（0 使用像素）"},
         {"Preferred class", "优先类别"},
         {"Base FPS", "基准帧率"},
-        {"Keep precise counts", "保留精确计数"},
+        {"Keep precise counts", "跨帧小数累积（保留精确计数）"},
         {"Virtual key code (0=None)", "虚拟键码（0 为无）"},
         {"Detection resolution", "检测分辨率"},
         {"Capture FPS (0 unlimited)", "采集帧率（0 不限）"},

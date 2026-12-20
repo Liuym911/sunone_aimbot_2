@@ -33,7 +33,7 @@ inline float AnimateFloat(const char* id, float target, float speed = 16.0f, flo
 {
     ImGuiStorage* storage = ImGui::GetStateStorage();
     float* value = storage->GetFloatRef(ImGui::GetID(id), initial);
-    const float dt = std::min(ImGui::GetIO().DeltaTime, 1.0f / 15.0f);
+    const float dt = (std::min)(ImGui::GetIO().DeltaTime, 1.0f / 15.0f);
     const float step = 1.0f - std::exp(-speed * dt);
     *value += (target - *value) * step;
     if (std::abs(*value - target) < 0.001f)
@@ -73,8 +73,8 @@ inline SettingRow BeginSettingRow(const char* label, float height = 58.0f, float
     const float labelY = rowMin.y + (height - labelSize.y) * 0.5f;
     draw->AddText(ImVec2(rowMin.x + 15.0f, labelY), IM_COL32(232, 232, 236, 245), label);
 
-    const float maxControlW = std::min(320.0f, std::max(180.0f, avail - 205.0f));
-    const float minControlW = std::min(210.0f, maxControlW);
+    const float maxControlW = (std::min)(320.0f, (std::max)(180.0f, avail - 205.0f));
+    const float minControlW = (std::min)(210.0f, maxControlW);
     const float controlW = std::clamp(avail * controlRatio, minControlW, maxControlW);
     const float controlY = rowMin.y + (height - ImGui::GetFrameHeight()) * 0.5f;
     ImGui::SetCursorScreenPos(ImVec2(rowMax.x - controlW - 15.0f, controlY));
@@ -173,15 +173,15 @@ inline void DrawSectionHeader(const char* label, bool subsection = false) noexce
     const float avail = ImGui::GetContentRegionAvail().x;
     const float height = subsection ? 26.0f : 29.0f;
     const ImVec2 pos = ImGui::GetCursorScreenPos();
-    const ImVec2 max(pos.x + avail, pos.y + height);
+    const ImVec2 headerMax(pos.x + avail, pos.y + height);
 
     ImGui::InvisibleButton(subsection ? "##subsection_header" : "##section_header", ImVec2(avail, height));
     const bool hovered = ImGui::IsItemHovered();
     const ImU32 bg = hovered ? IM_COL32(46, 47, 52, 232) : IM_COL32(38, 39, 44, 220);
     const ImU32 border = IM_COL32(255, 255, 255, subsection ? 30 : 42);
     const float rounding = subsection ? 5.0f : 6.0f;
-    drawList->AddRectFilled(pos, max, bg, rounding);
-    drawList->AddRect(pos, max, border, rounding, 0, 1.0f);
+    drawList->AddRectFilled(pos, headerMax, bg, rounding);
+    drawList->AddRect(pos, headerMax, border, rounding, 0, 1.0f);
 
     const ImVec2 textSize = ImGui::CalcTextSize(label);
     const float textY = pos.y + (height - textSize.y) * 0.5f;

@@ -11,6 +11,8 @@
 #include "overlay.h"
 #include "overlay/config_dirty.h"
 #include "overlay/ui_sections.h"
+#include "overlay/node_editor.h"
+#include <algorithm>
 
 namespace
 {
@@ -32,6 +34,7 @@ bool drawButtonBindingRows(const char* rowLabel, std::vector<std::string>& bindi
         return false;
     }
 
+    const bool targeting=&bindings==&config.button_targeting;
     bool changed = false;
     if (bindings.empty() && keepAtLeastOne)
     {
@@ -51,18 +54,33 @@ bool drawButtonBindingRows(const char* rowLabel, std::vector<std::string>& bindi
 
         const auto row = OverlayUI::BeginSettingRow(indexedLabel.c_str());
         const float actionBtnW = ImGui::GetFrameHeight();
-        float comboWidth = row.controlWidth - (actionBtnW * 2.0f + 7.0f);
+        const float editWidth=targeting?ImGui::CalcTextSize("编辑配置").x+ImGui::GetStyle().FramePadding.x*2+6:0;
+        float comboWidth = row.controlWidth - (actionBtnW * 2.0f + 7.0f + editWidth);
         if (comboWidth < 1.0f)
             comboWidth = 1.0f;
         ImGui::SetNextItemWidth(comboWidth);
 
         if (ImGui::Combo("##value", &currentIndex, key_names_cstrs.data(), static_cast<int>(key_names_cstrs.size())))
         {
-            currentKeyName = key_names[currentIndex];
-            changed = true;
+            const auto& next=key_names[currentIndex];
+            if(!targeting||next=="None"||std::find(bindings.begin(),bindings.end(),next)==bindings.end()){
+                if(targeting&&next!=currentKeyName&&std::count(bindings.begin(),bindings.end(),currentKeyName)==1){
+                    auto old=AimKeys::lookup(config.aimKeyProfiles,currentKeyName);
+                    config.aimKeyProfiles.erase(currentKeyName);
+                    if(old&&next!="None")config.aimKeyProfiles[next]=old;
+                }
+                currentKeyName=next;
+                changed=true;
+            }
         }
 
         ImGui::SameLine(0.0f, 4.0f);
+        if(targeting){
+            ImGui::BeginDisabled(currentKeyName=="None");
+            if(ImGui::Button("编辑配置"))Overlay_EditAimKey(currentKeyName);
+            ImGui::EndDisabled();
+            ImGui::SameLine(0.0f,4.0f);
+        }
         if (ImGui::Button("+", ImVec2(actionBtnW, 0.0f)))
         {
             bindings.insert(bindings.begin() + static_cast<std::vector<std::string>::difference_type>(i + 1), "None");
@@ -73,6 +91,8 @@ bool drawButtonBindingRows(const char* rowLabel, std::vector<std::string>& bindi
         bool removedCurrent = false;
         if (ImGui::Button("-", ImVec2(actionBtnW, 0.0f)))
         {
+            if(targeting&&std::count(bindings.begin(),bindings.end(),bindings[i])==1)
+                config.aimKeyProfiles.erase(bindings[i]);
             if (bindings.size() <= 1 && keepAtLeastOne)
             {
                 bindings[0] = "None";
@@ -108,6 +128,7 @@ void draw_buttons()
 {
     if (OverlayUI::BeginSection("快捷键", "buttons_section_hotkeys"))
     {
+        ImGui::TextWrapped("点击 + 添加不同的瞄准键，再点「编辑配置」。同时按下时，上方按键优先。删除按键或改成 None 会清除该键配置。");
         drawBindingRowsAndMarkDirty("瞄准", config.button_targeting);
         drawBindingRowsAndMarkDirty("射击", config.button_shoot);
         drawBindingRowsAndMarkDirty("开镜", config.button_zoom);

@@ -767,7 +767,7 @@ const std::vector<Definition>& definitions()
     defs[static_cast<size_t>(K::ToInteger)].parameters={{"rounding","Rounding",0,0,3,P::Integer,"Truncate|Floor|Ceil|Nearest"}};
     auto& prediction=defs[static_cast<size_t>(K::Prediction)];
     prediction.inputs={{"Point",T::Point},{"Lookahead sec",T::Number,"lookahead"},{"Reset",T::Boolean}};
-    prediction.parameters={{"lookahead","Lookahead (seconds)",0.0,0,1.5},{"kalman_enabled","Kalman filter",1,0,1,P::Boolean},
+    prediction.parameters={{"lookahead","Lookahead (seconds)",0.0,0,1.5},{"kalman_enabled","Kalman filter",0,0,1,P::Boolean},
         {"kalman_process_noise_position","Process noise: position",40,0.0001,5000},
         {"kalman_process_noise_velocity","Process noise: velocity",1800,0.0001,50000},
         {"kalman_measurement_noise","Measurement noise",35,0.0001,5000},
@@ -847,8 +847,8 @@ const std::vector<Definition>& definitions()
     defs[static_cast<size_t>(K::FilterCircle)].parameters={{"enabled","Enabled",1,0,1,P::Boolean},{"radius","Radius (pixels)",160,0,100000},
         {"radius_percent","Radius percent (0 uses pixels)",0,0,100,P::Integer}};
     defs[static_cast<size_t>(K::PreferClass)].parameters={{"class_id","Preferred class",1,0,100000,P::Integer},{"enabled","Enabled",1,0,1,P::Boolean}};
-    defs[static_cast<size_t>(K::CameraCompensation)].parameters={{"enabled","Enabled",1,0,1,P::Boolean}};
-    defs[static_cast<size_t>(K::NormalizeFps)].parameters={{"base_fps","Base FPS",30,1,1000},{"enabled","Enabled",1,0,1,P::Boolean},{"preserve_fraction","Keep precise counts",0,0,1,P::Boolean}};
+    defs[static_cast<size_t>(K::CameraCompensation)].parameters={{"enabled","Enabled",0,0,1,P::Boolean}};
+    defs[static_cast<size_t>(K::NormalizeFps)].parameters={{"base_fps","Base FPS",30,1,1000},{"enabled","Enabled",1,0,1,P::Boolean},{"preserve_fraction","Keep precise counts",1,0,1,P::Boolean}};
     for(K kind:{K::KeyHeld,K::KeyPressed,K::KeyReleased})
         defs[static_cast<size_t>(kind)].parameters={{"virtual_key","Virtual key code (0=None)",2,0,255,P::Integer}};
     auto& capture=defs[static_cast<size_t>(K::CaptureSource)];
@@ -2348,6 +2348,37 @@ Actions Service::evaluateDomain(const Context& context,bool vision,bool configur
                 resolved=&effective;
             }
             const auto& def = definition(n.node.kind);
+            // Overlay only unwired numeric controls. Never mutate the published graph
+            // or the cached values of another key, including the shared mouse profile.
+            std::unique_ptr<Node> keyed;
+            const auto& page=program->workspace.graphs[g];
+            if(context.aimHeld&&context.aimKeyProfile&&page.kind==GraphKind::Aim){
+                switch(n.node.kind){
+                case K::SpeedCurve:case K::TargetAnchor:case K::FilterClasses:case K::PreferClass:
+                case K::TrackDetections:case K::PredictionTime:case K::CameraCompensation:
+                case K::MotionEstimate:case K::FutureTrail:case K::NormalizeFps:case K::WindMotion:{
+                    const auto& overrides=*context.aimKeyProfile;
+                    const auto entry=overrides.find({workflowId(page,g),n.node.id,int(n.node.kind)});
+                    if(entry==overrides.end())break;
+                    for(const auto& spec:def.parameters){
+                        const auto item=entry->second.find(spec.key);
+                        if(item==entry->second.end())continue;
+                        const double value=item->second;
+                        if(!std::isfinite(value)||value<spec.minValue||value>spec.maxValue||
+                           (spec.kind!=ParameterKind::Number&&std::trunc(value)!=value))continue;
+                        if(std::any_of(n.bindings.begin(),n.bindings.end(),[&](auto pin){
+                            const char* key=def.inputs[pin].defaultParameter;
+                            return key&&std::strcmp(key,spec.key)==0;
+                        }))continue;
+                        if(!keyed)keyed=std::make_unique<Node>(*resolved);
+                        keyed->parameters[spec.key]=value;
+                    }
+                    if(keyed)resolved=keyed.get();
+                    break;
+                }
+                default:break;
+                }
+            }
             const Node& settings = *resolved;
             if(resolved!=&n.node)for(const auto pin:n.bindings)readInputs[i]|=std::uint64_t{1}<<pin;
             if(settings.disabled)

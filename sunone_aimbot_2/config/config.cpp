@@ -85,7 +85,7 @@ bool Config::loadConfig(const std::string& filename)
         predictionInterval = 0.01f;
         prediction_futurePositions = 20;
         draw_futurePositions = true;
-        kalman_enabled = true;
+        kalman_enabled = false;
         kalman_process_noise_position = 40.0f;
         kalman_process_noise_velocity = 1800.0f;
         kalman_measurement_noise = 35.0f;
@@ -140,6 +140,7 @@ bool Config::loadConfig(const std::string& filename)
         ferrum_ip.clear();
         ferrum_port.clear();
         ferrum_uuid.clear();
+        cat_native_ip.clear(); cat_native_port.clear(); cat_native_uuid.clear();
         catbox_ip.clear();
         catbox_port.clear();
         catbox_uuid.clear();
@@ -197,6 +198,7 @@ bool Config::loadConfig(const std::string& filename)
         systemMemoryReserveMB = 2048;
 
         // Buttons
+        aimKeyProfiles.clear();
         button_targeting = splitString("RightMouseButton");
         button_shoot = splitString("LeftMouseButton");
         button_zoom = splitString("RightMouseButton");
@@ -419,7 +421,7 @@ bool Config::loadConfig(const std::string& filename)
     predictionInterval = (float)get_double("predictionInterval", 0.01);
     prediction_futurePositions = get_long("prediction_futurePositions", 20);
     draw_futurePositions = get_bool("draw_futurePositions", true);
-    kalman_enabled = get_bool("kalman_enabled", true);
+    kalman_enabled = get_bool("kalman_enabled", false);
     kalman_process_noise_position = (float)get_double("kalman_process_noise_position", 40.0);
     kalman_process_noise_velocity = (float)get_double("kalman_process_noise_velocity", 1800.0);
     kalman_measurement_noise = (float)get_double("kalman_measurement_noise", 35.0);
@@ -482,6 +484,9 @@ bool Config::loadConfig(const std::string& filename)
     ferrum_ip = get_string("ferrum_ip", "");
     ferrum_port = get_string("ferrum_port", "");
     ferrum_uuid = get_string("ferrum_uuid", "");
+    cat_native_ip = get_string("cat_native_ip", "");
+    cat_native_port = get_string("cat_native_port", "");
+    cat_native_uuid = get_string("cat_native_uuid", "");
     catbox_ip = get_string("catbox_ip", "");
     catbox_port = get_string("catbox_port", "");
     catbox_uuid = get_string("catbox_uuid", "");
@@ -537,6 +542,13 @@ bool Config::loadConfig(const std::string& filename)
 
     // Buttons
     button_targeting = splitString(get_string("button_targeting", "RightMouseButton"));
+    aimKeyProfiles.clear();
+    for(size_t i=0;i<button_targeting.size();++i){
+        const auto prefix="aim_profile_"+std::to_string(i);
+        const auto& key=button_targeting[i];
+        if(key=="None"||key.empty()||get_string((prefix+"_key").c_str(),"")!=key)continue;
+        if(auto data=AimKeys::decode(get_string(prefix.c_str(),"")))aimKeyProfiles[key]=std::move(data);
+    }
     button_shoot = splitString(get_string("button_shoot", "LeftMouseButton"));
     button_zoom = splitString(get_string("button_zoom", "RightMouseButton"));
     button_exit = splitString(get_string("button_exit", "F2"));
@@ -746,7 +758,7 @@ bool Config::saveConfig(const std::string& filename)
         << std::fixed << std::setprecision(1)
         << "easynorecoilstrength = " << easynorecoilstrength << "\n"
 
-        << "# OFF, KMBOX_NET, FERRUM, FERRUM_SERIAL, FERRUM_LEGACY, CATBOX_KM_NET\n"
+        << "# OFF, KMBOX_NET, FERRUM, FERRUM_SERIAL, FERRUM_LEGACY, CATBOX_KM_NET, CATBOX_NATIVE\n"
         << "input_method = " << input_method << "\n\n";
 
     // Wind mouse
@@ -787,10 +799,13 @@ bool Config::saveConfig(const std::string& filename)
         << "ferrum_legacy_port = " << ferrum_legacy_port << "\n"
         << "ferrum_legacy_baud = " << ferrum_legacy_baud << "\n"
         << "\n";
-    file << "# Ferrum and CAT BOX (KMBox Net compatibility only)\n"
+    file << "# Ferrum and CAT BOX (KMBox Net and CAT Gen 1)\n"
         << "ferrum_ip = " << ferrum_ip << "\n"
         << "ferrum_port = " << ferrum_port << "\n"
         << "ferrum_uuid = " << ferrum_uuid << "\n"
+        << "cat_native_ip = " << cat_native_ip << "\n"
+        << "cat_native_port = " << cat_native_port << "\n"
+        << "cat_native_uuid = " << cat_native_uuid << "\n"
         << "catbox_ip = " << catbox_ip << "\n"
         << "catbox_port = " << catbox_port << "\n"
         << "catbox_uuid = " << catbox_uuid << "\n"
@@ -858,6 +873,14 @@ bool Config::saveConfig(const std::string& filename)
         << "button_reload_config = " << joinStrings(button_reload_config) << "\n"
         << "button_open_overlay = " << joinStrings(button_open_overlay) << "\n"
         << "enable_arrows_settings = " << (enable_arrows_settings ? "true" : "false") << "\n\n";
+
+    for(size_t i=0;i<button_targeting.size();++i){
+        const auto& key=button_targeting[i];
+        if(auto data=AimKeys::lookup(aimKeyProfiles,key)){
+            file<<"aim_profile_"<<i<<"_key = "<<key<<"\n";
+            file<<"aim_profile_"<<i<<" = "<<AimKeys::encode(*data)<<"\n";
+        }
+    }
 
     // Overlay
     file << "# Overlay\n"
@@ -975,7 +998,7 @@ bool Config::sameInputDeviceSettings(const Config& other) const
     SAME(teensy_hid_serial);SAME(teensy_hid_vid_filter);SAME(teensy_hid_pid_filter);SAME(teensy_hid_usage_page);SAME(teensy_hid_usage_id);
     SAME(teensy_hid_open_index);SAME(teensy_hid_packet_timeout_ms);SAME(teensy_hid_reconnect_interval_ms);
     SAME(ferrum_serial_port);SAME(ferrum_legacy_port);SAME(ferrum_legacy_baud);
-    SAME(ferrum_ip);SAME(ferrum_port);SAME(ferrum_uuid);SAME(catbox_ip);SAME(catbox_port);SAME(catbox_uuid);
+    SAME(ferrum_ip);SAME(ferrum_port);SAME(ferrum_uuid);SAME(cat_native_ip);SAME(cat_native_port);SAME(cat_native_uuid);SAME(catbox_ip);SAME(catbox_port);SAME(catbox_uuid);
     SAME(kmbox_net_ip);SAME(kmbox_net_port);SAME(kmbox_net_uuid);SAME(kmbox_a_pidvid);
     SAME(makcu_baudrate);SAME(makcu_port);SAME(makcu_enable_keys);
     SAME(button_targeting);SAME(button_shoot);SAME(button_zoom);
@@ -992,10 +1015,10 @@ bool Config::reloadApplicationSettings(const std::string& filename)
     COPY(teensy_hid_serial);COPY(teensy_hid_vid_filter);COPY(teensy_hid_pid_filter);COPY(teensy_hid_usage_page);COPY(teensy_hid_usage_id);
     COPY(teensy_hid_open_index);COPY(teensy_hid_packet_timeout_ms);COPY(teensy_hid_reconnect_interval_ms);
     COPY(ferrum_serial_port);COPY(ferrum_legacy_port);COPY(ferrum_legacy_baud);
-    COPY(ferrum_ip);COPY(ferrum_port);COPY(ferrum_uuid);COPY(catbox_ip);COPY(catbox_port);COPY(catbox_uuid);
+    COPY(ferrum_ip);COPY(ferrum_port);COPY(ferrum_uuid);COPY(cat_native_ip);COPY(cat_native_port);COPY(cat_native_uuid);COPY(catbox_ip);COPY(catbox_port);COPY(catbox_uuid);
     COPY(kmbox_net_ip);COPY(kmbox_net_port);COPY(kmbox_net_uuid);COPY(kmbox_a_pidvid);
     COPY(makcu_baudrate);COPY(makcu_port);COPY(makcu_enable_keys);
-    COPY(button_targeting);COPY(button_shoot);COPY(button_zoom);COPY(button_exit);COPY(button_pause);COPY(button_reload_config);COPY(button_open_overlay);COPY(enable_arrows_settings);
+    COPY(aimKeyProfiles);COPY(button_targeting);COPY(button_shoot);COPY(button_zoom);COPY(button_exit);COPY(button_pause);COPY(button_reload_config);COPY(button_open_overlay);COPY(enable_arrows_settings);
     COPY(overlay_opacity);COPY(overlay_ui_scale);COPY(overlay_sidebar_collapsed);COPY(overlay_exclude_from_capture);COPY(local_mcp_enabled);
     COPY(overlay_x);COPY(overlay_y);COPY(overlay_width);COPY(overlay_height);
     COPY(cpuCoreReserveCount);COPY(systemMemoryReserveMB);COPY(verbose);

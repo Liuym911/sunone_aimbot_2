@@ -48,6 +48,7 @@ MouseThread::MouseThread(int resolution,IMouseInput* mouseInputDevice)
     :screen_width(std::max(1,resolution)),screen_height(std::max(1,resolution)),
      center_x(screen_width*0.5),center_y(screen_height*0.5),mouseInput(mouseInputDevice)
 {
+    nativeCat=mouseInput && std::string(mouseInput->name())=="CATBOX_NATIVE";
     wind_mouse_enabled=true;wind_G=9;wind_W=3;wind_M=10;wind_D=12;
     resetWindState();clearWindDebugTrail();
     detectionGeneration=detectionBuffer.currentGeneration();
@@ -96,7 +97,7 @@ void MouseThread::queueMove(int dx, int dy, double pixelScaleX, double pixelScal
     if (workerStop)
         return;
     if (moveQueue.size() >= queueLimit) moveQueue.pop();
-    moveQueue.push({ dx, dy, detectionGeneration, queueGeneration, pixelScaleX, pixelScaleY });
+    moveQueue.push({ dx, dy, detectionGeneration, queueGeneration, pixelScaleX, pixelScaleY, {} });
     queueCv.notify_one();
 }
 
@@ -113,15 +114,32 @@ void MouseThread::moveWorkerLoop()
 
             Move m = moveQueue.front();
             moveQueue.pop();
-            ul.unlock();
-
-            std::lock_guard<std::mutex> dispatchLock(dispatchMutex);
+            using Clock=std::chrono::steady_clock;
+            const auto start=Clock::now();
+            const auto interval=std::chrono::microseconds(m.timing.intervalUs);
+            int x=0,y=0;
+            for(int i=1;i<=m.timing.parts;++i)
             {
-                std::lock_guard<std::mutex> queueLock(queueMtx);
-                if (workerStop || m.queueGeneration != queueGeneration)
-                    continue;
+                const auto due=start+interval*(i-1);
+                if(i>1)queueCv.wait_until(ul,due,[&]{
+                    return workerStop || m.queueGeneration!=queueGeneration;
+                });
+                if(workerStop || m.queueGeneration!=queueGeneration)break;
+                // Coalesce late steps instead of trying to catch up with a burst.
+                if(!moveQueue.empty() || Clock::now()>=due+interval)i=m.timing.parts;
+                const int nx=m.timing.position(m.dx,i),ny=m.timing.position(m.dy,i);
+                ul.unlock();
+                {
+                    std::lock_guard<std::mutex> dispatchLock(dispatchMutex);
+                    {
+                        std::lock_guard<std::mutex> queueLock(queueMtx);
+                        if(workerStop || m.queueGeneration!=queueGeneration)break;
+                    }
+                    if(!sendMovementToDriver(nx-x,ny-y,m.detectionGeneration,m.pixelScaleX,m.pixelScaleY))break;
+                }
+                x=nx;y=ny;
+                ul.lock();
             }
-            sendMovementToDriver(m.dx, m.dy, m.detectionGeneration, m.pixelScaleX, m.pixelScaleY);
         }
     }
     catch (const std::exception& e)
@@ -456,12 +474,12 @@ void MouseThread::retainGraphStates(const std::vector<int>& predictionKeys,const
         if(std::find(windKeys.begin(),windKeys.end(),it->first)==windKeys.end())it=graphWindStates.erase(it);else++it;
 }
 
-void MouseThread::sendMovementToDriver(int dx, int dy, std::uint64_t generation,
+bool MouseThread::sendMovementToDriver(int dx, int dy, std::uint64_t generation,
     double pixelScaleX, double pixelScaleY)
 {
     if (dx == 0 && dy == 0)
     {
-        return;
+        return false;
     }
 
     bool sent = false;
@@ -479,6 +497,7 @@ void MouseThread::sendMovementToDriver(int dx, int dy, std::uint64_t generation,
         recordMotionCompensationStep(dx, dy, pixelScaleX, pixelScaleY);
         appendWindDebugStep(dx, dy, pixelScaleX, pixelScaleY);
     }
+    return sent;
 }
 
 void MouseThread::dispatchGraphRecoil(int counts,double pixelsPerCount)
@@ -532,8 +551,8 @@ NodeGraph::Movement MouseThread::graphWindMotion(const NodeGraph::Movement& move
     for (const auto& step : movement.steps)
         if (step.dx < -32767 || step.dx > 32767 || step.dy < -32767 || step.dy > 32767)
             return {};
-    if (!wind_mouse_enabled || movement.steps.empty())
-        return movement;
+    if (!wind_mouse_enabled)return movement;
+    if (movement.steps.empty())return {};
 
     // A movement value describes the desired relative displacement. Wind
     // synthesizes a bounded path for that displacement without dispatching it.
@@ -580,7 +599,7 @@ NodeGraph::Movement MouseThread::graphWindMotion(int nodeKey,const NodeGraph::Mo
     return resolved;
 }
 
-void MouseThread::dispatchGraphMovement(const NodeGraph::Movement& movement)
+void MouseThread::dispatchGraphMovement(const NodeGraph::Movement& movement,double fps)
 {
     // Graph evaluation already resolved coordinates, speed and optional wind.
     // Validate the complete batch before queueing any part of it.
@@ -590,6 +609,25 @@ void MouseThread::dispatchGraphMovement(const NodeGraph::Movement& movement)
     for (const auto& step : movement.steps)
         if (step.dx < -32767 || step.dx > 32767 || step.dy < -32767 || step.dy > 32767)
             return;
+    {
+        std::lock_guard<std::mutex> lock(queueMtx);
+        if(workerStop)return;
+        if(fps>0 && movement.hasPreciseCounts && movement.steps.size()<=1)
+        {
+            const auto p=movement.preciseCounts;
+            if(!std::isfinite(p.x)||!std::isfinite(p.y)){carry={};return;}
+            const int dx=MouseOutput::Carry::take(p.x,carry.x);
+            const int dy=MouseOutput::Carry::take(p.y,carry.y);
+            if(dx||dy){
+                const auto timing=nativeCat.load()?MouseOutput::Schedule::plan(dx,dy,fps):MouseOutput::Schedule{};
+                if(moveQueue.size()>=queueLimit)moveQueue.pop();
+                moveQueue.push({dx,dy,detectionGeneration,queueGeneration,movement.pixelScaleX,movement.pixelScaleY,timing});
+                queueCv.notify_one();
+            }
+            return;
+        }
+        carry={};
+    }
     for (const auto& step : movement.steps)
         queueMove(step.dx, step.dy, movement.pixelScaleX, movement.pixelScaleY);
 }
@@ -599,6 +637,8 @@ void MouseThread::clearQueuedMoves()
     std::lock_guard<std::mutex> dispatchLock(dispatchMutex);
     std::lock_guard<std::mutex> lock(queueMtx);
     ++queueGeneration;
+    carry={};
+    queueCv.notify_all();
     while (!moveQueue.empty())
         moveQueue.pop();
     resetWindScalars();
@@ -699,4 +739,5 @@ void MouseThread::setMouseInput(IMouseInput* newMouseInput)
         mouse_pressed = false;
     }
     mouseInput = newMouseInput;
+    nativeCat=mouseInput && std::string(mouseInput->name())=="CATBOX_NATIVE";
 }
