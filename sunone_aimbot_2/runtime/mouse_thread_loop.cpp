@@ -2,6 +2,7 @@
 #include <winsock2.h>
 #include <Windows.h>
 
+#include "../nodes/target_switch_delay.h"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -59,6 +60,7 @@ int trackerStaleTimeoutMs(int captureFpsValue)
 struct SelectionState
 {
     MultiTargetTracker tracker;
+    NodeGraph::TargetSwitchDelay switchDelay;
     std::optional<AimbotTarget> target;
     int trackId = -1;
     std::int64_t version = -1;
@@ -334,6 +336,10 @@ void mouseThreadFunction(MouseThread& mouseThread)
                 }
             }
             else if(state.target){state.target.reset();state.trackId=-1;state.observed=state.moveEligible=false;}
+            if (node.kind == NodeGraph::NodeKind::TrackDetections &&
+                !state.switchDelay.allow(lockTarget, selected.trackId, selected.valid && selected.observed,
+                    static_cast<int>(NodeGraph::parameter(node, "switch_delay_ms")), now))
+                return NodeGraph::TargetData{};
             return selected;
         };
         context.inScope = [](const NodeGraph::TargetData& target,double multiplier,NodeGraph::Point center) {

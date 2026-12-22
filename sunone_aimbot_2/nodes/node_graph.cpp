@@ -802,7 +802,7 @@ const std::vector<Definition>& definitions()
     defs[static_cast<size_t>(K::Target)].parameters.push_back({"legacy_camera_compensation","Legacy camera compensation",1,0,1,P::Boolean});
     defs[static_cast<size_t>(K::TargetNearest)].parameters=selection(false,1);
     defs[static_cast<size_t>(K::TargetTracker)].parameters=selection(false,2);
-    defs[static_cast<size_t>(K::TrackDetections)].parameters={{"class_player","Body class",0,0,100000,P::Integer},{"class_head","Head class",1,0,100000,P::Integer},{"max_missed_frames","Missed frame limit",6,0,120,P::Integer}};
+    defs[static_cast<size_t>(K::TrackDetections)].parameters={{"class_player","Body class",0,0,100000,P::Integer},{"class_head","Head class",1,0,100000,P::Integer},{"max_missed_frames","Missed frame limit",6,0,120,P::Integer},{"switch_delay_ms","Target switch delay (ms)",0,0,2000,P::Integer}};
     for(const auto& entry:std::vector<std::pair<K,const char*>>{{K::Target,"Target (combined)"},{K::TargetNearest,"Nearest target (combined)"},{K::TargetTracker,"Track target (combined)"},
         {K::AimPoint,"Aim point (combined)"},{K::ScopeCheck,"Scope check (combined)"},{K::Prediction,"Prediction (combined)"}})
     {defs[static_cast<size_t>(entry.first)].title=entry.second;defs[static_cast<size_t>(entry.first)].category="Combined nodes";}

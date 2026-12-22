@@ -24,7 +24,7 @@ inline const std::vector<Page>& pages()
             {Kind::TargetAnchor,"瞄准偏移","偏移从检测框顶部向下计算。0 为顶部，0.5 为中心，1 为底部。"},
             {Kind::FilterClasses,"类别筛选","类别编号取决于检测模型。"},
             {Kind::PreferClass,"优先类别","只影响候选目标的优先顺序。"},
-            {Kind::TrackDetections,"目标跟踪","跟踪类别和瞄准偏移分别由各自节点管理。"}
+            {Kind::TrackDetections,"目标跟踪","持续锁定时，从原目标消失开始计时。首次锁定和找回同一目标无需等待，填 0 关闭。"}
         }},
         {"预判与修正", {
             {Kind::PredictionTime,"预测时间","基础时长用秒，额外时间用毫秒。计入延迟时会加上观测延迟，合计限制在 0 到 1.5 秒。"},
@@ -44,6 +44,7 @@ inline const std::vector<Page>& pages()
 inline double stepFor(const ParameterSpec& spec)
 {
     const std::string_view key=spec.key;
+    if(key=="switch_delay_ms")return 10;
     if(spec.kind==ParameterKind::Integer)return 1;
     if(key=="yaw"||key=="pitch")return 0.0001;
     if(key=="lookahead")return 0.001;

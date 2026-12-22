@@ -402,6 +402,7 @@ inline const char* text(const char* value)
         {"Merge head/body tracks", "合并头部与身体轨迹"},
         {"Maximum missed frames", "最大丢失帧数"},
         {"Legacy camera compensation", "旧版镜头补偿"},
+        {"Target switch delay (ms)", "目标切换延时（毫秒）"},
         {"Missed frame limit", "丢失帧数上限"},
         {"Target (combined)", "目标（组合）"},
         {"Nearest target (combined)", "最近目标（组合）"},

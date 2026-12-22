@@ -1,4 +1,5 @@
 #include "nodes/node_graph.h"
+#include "nodes/target_switch_delay.h"
 #include <tuple>
 #include "nodes/node_layout.h"
 #include "node_previous_starters.h"
@@ -49,6 +50,20 @@ struct Fixture
     }
     void setDetections(std::vector<Detection> objects){auto frame=std::make_shared<DetectionFrame>();frame->objects=std::move(objects);frame->version=1;frame->generation=7;frame->fresh=true;frame->width=320;frame->height=320;context.detections=frame;}
 };
+void testTargetSwitchDelay()
+{
+    auto tracker=defaultNode(NodeKind::TrackDetections,4);
+    require(tracker.parameters.count("switch_delay_ms") && parameter(tracker,"switch_delay_ms")==0,"Delay must default off");
+    TargetSwitchDelay gate;
+    const auto check=[&](int ms,int id,bool held=true,int delay=200){
+        return gate.allow(held,id,id>=0,delay,std::chrono::steady_clock::time_point{}+std::chrono::milliseconds(ms));
+    };
+    require(check(0,1) && !check(10,2) && !check(209,3) && check(210,3),"Switch deadline must survive candidate changes");
+    require(!check(220,-1) && check(235,3) && !check(430,4),"Reacquisition cancels a pending switch");
+    require(check(440,4,false) && check(441,5),"Unlock resets the delay");
+    require(!check(460,-1) && !check(600,-1) && check(660,6),"Missing frames count toward delay");
+    require(!check(670,7) && check(671,7,true,0),"Disabling delay must unblock immediately");
+}
 void testAimKeyOverrides()
 {
     Service s;Fixture f;auto w=defaults();publish(s,w);
@@ -646,7 +661,7 @@ void testDisableIsDistinctFromBypassAndPersists()
 int main()
 {
     const auto run=[](const char* name,auto test){try{test();}catch(const std::exception& error){throw std::runtime_error(std::string(name)+": "+error.what());}};
-    try{run("testAimKeyOverrides",testAimKeyOverrides);run("testStandardOutputTelemetryIncludesMovementBatches",testStandardOutputTelemetryIncludesMovementBatches);run("testStandardPercentageFovSurvivesMissingInputs",testStandardPercentageFovSurvivesMissingInputs);run("testStandardOutputsPreserveEnableErrors",testStandardOutputsPreserveEnableErrors);}
+    try{run("testTargetSwitchDelay",testTargetSwitchDelay);run("testAimKeyOverrides",testAimKeyOverrides);run("testStandardOutputTelemetryIncludesMovementBatches",testStandardOutputTelemetryIncludesMovementBatches);run("testStandardPercentageFovSurvivesMissingInputs",testStandardPercentageFovSurvivesMissingInputs);run("testStandardOutputsPreserveEnableErrors",testStandardOutputsPreserveEnableErrors);}
     catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}
     try{run("testPredictionDrawingExampleAndRetainedMotion",testPredictionDrawingExampleAndRetainedMotion);run("testDrawingPredictionGeometryCachingAndGates",testDrawingPredictionGeometryCachingAndGates);run("testDrawingListsLimitsNamedValuesAndPersistence",testDrawingListsLimitsNamedValuesAndPersistence);run("testPointTrailSamplingResetAndKey",testPointTrailSamplingResetAndKey);run("testDrawingNativeProjectionStyleAndBudget",testDrawingNativeProjectionStyleAndBudget);}
     catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}

@@ -90,7 +90,7 @@ inline void drawFiringPage(GraphKind kind,int& chosen)
             if(ImGui::CollapsingHeader("高级选项 · 类别与跟踪")){
                 show(Kind::FilterClasses,"类别筛选","类别编号由检测模型决定。");
                 show(Kind::PreferClass,"优先类别","仅影响候选目标的排序。");
-                show(Kind::TrackDetections,"目标跟踪","丢失帧数上限控制跟踪保留时长。自动射击仍要求当前观测到目标。");
+                show(Kind::TrackDetections,"目标跟踪","扳机切换延时独立设置，填 0 关闭。自动射击仍要求当前观测到目标。");
             }
         }
         ImGui::Spacing();
